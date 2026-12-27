@@ -361,7 +361,7 @@
         // sack
         blob(g, -7, -15, 9, 10, '#c8a050', 'rgba(40,24,6,0.9)');
         g.strokeStyle = '#6a4a1a'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-10, -22); g.lineTo(-4, -22); g.stroke();
-        g.fillStyle = '#ffd34a'; g.font = 'bold 10px Lilita One, sans-serif'; g.textAlign = 'center'; g.fillText('$', -7, -11);
+        g.fillStyle = '#ffd34a'; g.font = 'bold 10px Clash Heading, sans-serif'; g.textAlign = 'center'; g.fillText('$', -7, -11);
         for (let i = 0; i < 3; i++) { g.fillStyle = '#ffd34a'; g.beginPath(); g.arc(-10 + i * 3, -24.5 - (i % 2) * 1.5, 1.8, 0, TAU); g.fill(); }
         humanoid(g, { s: 0.95, skin: '#9ad040', cloth: '#d8b030', pants: '#7a5a20', head: 5.4, bulk: 5.4, ears: 5.4, belly: true, weapon: null, belt: '#4a2a10', eyeCol: '#fff6c0' }, o.ph, 0);
         g.restore();

@@ -190,7 +190,7 @@
             this.syncToggles();
             this.syncSettingsUI();
             this.drawWelcomeArt();
-            if (document.fonts && document.fonts.load) document.fonts.load('16px "Lilita One"').catch(() => {});
+            if (document.fonts && document.fonts.load) document.fonts.load('16px "Clash Heading"').catch(() => {});
         }
 
         drawWelcomeArt() {

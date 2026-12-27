@@ -2276,7 +2276,7 @@
                 if (!lineShape) for (const p of this.selectTiles()) { this.tilePoly(g, p.tx, p.ty); g.fillStyle = 'rgba(255,230,140,0.16)'; g.fill(); }
                 for (const b of picks) this.footprint(g, b, 'rgba(255,210,80,0.32)', 'rgba(255,240,170,0.95)', 1.6);
                 const e = this.selectDrag.b, c = this.worldIso(e.tx + 0.5, e.ty + 0.5), n = picks.size;
-                g.font = '700 15px "Lilita One", "Nunito", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+                g.font = '700 15px "Clash Heading", "Nunito", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
                 const label = n ? `${n} picked` : 'nothing';
                 g.lineWidth = 4; g.strokeStyle = 'rgba(20,12,4,0.9)'; g.strokeText(label, c.x, c.y - 28);
                 g.fillStyle = n ? '#fff0b8' : '#c8c8d0'; g.fillText(label, c.x, c.y - 28);
@@ -2503,7 +2503,7 @@
                     // the badge takes the colour of the building's look: bronze, silver, gold, ruby
                     const tcol = TIER_COL[tierOf(b.type, b.level) - 1];
                     const label = max ? 'MAX' : String(b.level);
-                    g.font = '700 11px "Lilita One", "Nunito", sans-serif';
+                    g.font = '700 11px "Clash Heading", "Nunito", sans-serif';
                     const w = Math.max(22, g.measureText(label).width + 14);
                     g.fillStyle = 'rgba(14,10,8,0.88)';
                     this.pill(g, tx - w / 2, ty - 8, w, 16, 8); g.fill();
@@ -2544,7 +2544,7 @@
                         g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r.r - 2.6, 0, TAU); g.stroke();
                         if (key === 'gold') {
                             g.fillStyle = '#ffd34a'; g.strokeStyle = '#7a4a00'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, 4.4, 0, TAU); g.fill(); g.stroke();
-                            g.fillStyle = '#9a5c00'; g.font = '700 7px "Lilita One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 0.5);
+                            g.fillStyle = '#9a5c00'; g.font = '700 7px "Clash Heading", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 0.5);
                         } else {
                             g.fillStyle = col; g.strokeStyle = '#2a0a50'; g.lineWidth = 1.2;
                             g.beginPath(); g.moveTo(0, -5); g.quadraticCurveTo(5, 0.7, 0, 5); g.quadraticCurveTo(-5, 0.7, 0, -5); g.fill(); g.stroke();
@@ -2704,7 +2704,7 @@
                 const k = Math.min(1, p.life / p.max);
                 const grow = p.size >= 14 ? 1 + Math.max(0, (p.life / p.max - 0.8)) * 1.5 : 1;
                 g.globalAlpha = Math.min(1, k * 1.6);
-                g.font = `${(p.size || 14) * grow}px "Lilita One", "Nunito", sans-serif`;
+                g.font = `${(p.size || 14) * grow}px "Clash Heading", "Nunito", sans-serif`;
                 g.strokeStyle = 'rgba(20,10,6,0.92)'; g.lineWidth = 4;
                 g.strokeText(p.text, p.x, p.y);
                 g.fillStyle = p.color; g.fillText(p.text, p.x, p.y);
