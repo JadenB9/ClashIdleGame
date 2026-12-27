@@ -31,7 +31,7 @@
                 gold: $('val-gold'), elixir: $('val-elixir'), dark: $('val-dark'), gems: $('val-gems'),
                 rateGold: $('rate-gold'), rateElixir: $('rate-elixir'), rateDark: $('rate-dark'),
                 fillGold: $('fill-gold'), fillElixir: $('fill-elixir'), fillDark: $('fill-dark'),
-                level: $('playerLevel'), xp: $('playerXp'), ring: $('xpRing'), xpFill: $('xpFill'),
+                level: $('playerLevel'), name: $('playerName'), xp: $('playerXp'), ring: $('xpRing'), xpFill: $('xpFill'),
                 waveTimer: $('waveTimer'), waveInfo: $('waveInfo'), wavePreview: $('wavePreview'),
                 dayTime: $('dayTime'), dayCount: $('dayCount'), dayPanel: $('dayPanel'),
                 zoom: $('zoomVal'), combo: $('comboLabel'),
@@ -193,19 +193,30 @@
             if (document.fonts && document.fonts.load) document.fonts.load('16px "Clash Heading"').catch(() => {});
         }
 
+        // the village at dusk with a raiding party on the far ridge
         drawWelcomeArt() {
             const cv = $('welcomeArt'); if (!cv) return;
-            const g = cv.getContext('2d');
+            const g = cv.getContext('2d'), W = 440, H = 200;
+            const ridge = (color, pts) => {
+                g.fillStyle = color; g.beginPath(); g.moveTo(0, H); g.lineTo(0, pts[0]);
+                const step = W / (pts.length - 1);
+                for (let i = 1; i < pts.length; i++) g.quadraticCurveTo((i - 0.5) * step, pts[i - 1], i * step, (pts[i - 1] + pts[i]) / 2);
+                g.lineTo(W, H); g.fill();
+            };
+            const put = (type, tier, x, y, k) => { const s = A.getSprite(type, tier, 0); g.save(); g.translate(x, y); g.scale(k, k); A.drawSprite(g, s, 0, 0, 1, false); if (A.hasTurret(type)) { const m = s.anchors.find(a => a.name === 'mount'); if (m) A.drawTurret(g, type, m.x, m.y, { ang: 0.1, rec: 0, fl: 0, t: 0, tier, hasTarget: false }); } g.restore(); };
+            const raider = (kind, x, y, k) => { const T = ENEMY[kind]; g.save(); g.translate(x, y); g.scale(k, k); A.drawEnemy(g, { kind, x: 0, y: 0, size: T.size, flying: !!T.flying, air: 8, dir: -1, walk: x, slow: 0, hit: 0, atkAnim: 0, wobble: 1 }, 0); g.restore(); };
             try {
-                const sp = A.getSprite('townhall', 3, 0);
-                const gr = g.createRadialGradient(180, 150, 10, 180, 150, 200);
-                gr.addColorStop(0, 'rgba(255,214,120,0.55)'); gr.addColorStop(1, 'rgba(255,214,120,0)');
-                g.fillStyle = gr; g.fillRect(0, 0, 360, 230);
-                g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(180, 190, 130, 34, 0, 0, Math.PI * 2); g.fill();
-                for (const [t, x, y, f] of [['archer', 70, 195, 1], ['cannon', 300, 200, 1], ['wizard', 52, 160, 0], ['goldmine', 300, 168, 0]]) {
-                    const s = A.getSprite(t, 2, 0); g.save(); g.translate(x, y); g.scale(0.82, 0.82); A.drawSprite(g, s, 0, 0, 1, false); g.restore();
-                }
-                g.save(); g.translate(180, 200); g.scale(0.95, 0.95); A.drawSprite(g, sp, 0, 0, 1, false); g.restore();
+                g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+                for (const [y, c] of [[0, '#3d3f4e'], [38, '#5c5259'], [66, '#8d6656'], [88, '#c78a55']]) { g.fillStyle = c; g.fillRect(0, y, W, H - y); }
+                g.fillStyle = '#f2cf8a'; g.beginPath(); g.arc(318, 92, 17, 0, Math.PI * 2); g.fill();
+                ridge('#6a4f4c', [96, 104, 88, 100, 84, 98, 92]);
+                ridge('#4b423f', [118, 104, 114, 122, 108, 104, 112]);
+                raider('hogrider', 340, 116, 0.8); raider('goblin', 368, 116, 0.8); raider('troll', 396, 116, 0.8); raider('barbarian', 424, 118, 0.8);
+                ridge('#5b5f33', [128, 118, 124, 134, 138, 134, 142]);
+                put('wizard', 3, 40, 150, 0.95); put('goldmine', 2, 262, 150, 0.85); put('clancastle', 3, 122, 142, 0.85);
+                ridge('#4a5029', [168, 172, 178, 176, 172, 176, 170]);
+                put('townhall', 3, 196, 172, 1.05); put('archer', 3, 84, 180, 0.95); put('cannon', 3, 296, 184, 0.95);
+                for (let i = 0; i < 8; i++) put('wall', 2, 336 + i * 15, 156 + i * 7.5, 1.1);
             } catch (e) { /* art is cosmetic */ }
         }
 
@@ -293,16 +304,21 @@
             this.updateHint();
         }
 
-        thumbURL(type) {
-            if (A.thumbs[type]) return A.thumbs[type];
-            const sp = A.getSprite(type, 1, 0); A.maskOf(sp);
-            const S = 96, cv = A.mk(S, S), g = cv.getContext('2d');
-            const bb = sp.bbox, w = bb.x1 - bb.x0, h = bb.y1 - bb.y0;
-            const k = Math.min((S - 8) / w, (S - 8) / h, type === 'wall' ? 3.4 : 1.6);
+        thumbURL(type, level = 1) {
+            const tier = tierOf(type, level), id = `${type}:${tier}`;
+            if (A.thumbs[id]) return A.thumbs[id];
+            const sp = A.getSprite(type, tier, 0); A.maskOf(sp);
+            const S = 128, cv = A.mk(S, S), g = cv.getContext('2d');
+            const mount = A.hasTurret(type) && sp.anchors.find(a => a.name === 'mount');
+            const bb = { ...sp.bbox };
+            if (mount) bb.y0 = Math.min(bb.y0, mount.y - 24);
+            const w = bb.x1 - bb.x0, h = bb.y1 - bb.y0;
+            const k = Math.min((S - 8) / w, (S - 8) / h, type === 'wall' ? 4 : 2.2);
             g.translate(S / 2, S / 2); g.scale(k, k);
             g.translate(-(bb.x0 + bb.x1) / 2, -(bb.y0 + bb.y1) / 2);
             g.drawImage(sp.canvas, -sp.ox, -sp.oy, sp.canvas.width / A.SS, sp.canvas.height / A.SS);
-            return (A.thumbs[type] = cv.toDataURL());
+            if (mount) A.drawTurret(g, type, mount.x, mount.y, { ang: 0.5, rec: 0, fl: 0, t: 0, tier, hasTarget: false });
+            return (A.thumbs[id] = cv.toDataURL());
         }
         enemyThumb(kind) {
             A.enemyThumbs = A.enemyThumbs || {};
@@ -416,7 +432,7 @@
             setText(el.rateElixir, `+${fmtRate(this.rates.elixir * mult)}/s`);
             setText(el.rateDark, `+${fmtRate(this.rates.dark * mult, 2)}/s`);
 
-            setText(el.level, String(this.player.level));
+            setText(el.level, String(this.player.level)); setText(el.name, this.player.name || 'Chief');
             const xpNeeded = CFG.xpToLevel(this.player.level);
             setText(el.xp, `${Math.floor(this.player.xp)} / ${xpNeeded} XP`);
             const frac = Math.min(1, this.player.xp / xpNeeded);
@@ -427,13 +443,13 @@
             if (this.wave.active) {
                 const left = this.enemies.length + this.wave.spawnLeft;
                 setText(el.waveTimer, `${left} left`); el.waveTimer.classList.add('danger'); el.waveTimer.classList.remove('rest');
-                setText(el.waveInfo, `Wave ${this.wave.number} · ${this.sideNames(this.wave.sides)}`);
+                setText(el.waveInfo, `Wave ${this.wave.number}, ${this.sideNames(this.wave.sides)}`);
             } else {
                 const manual = this.settings.raidStart === 'manual';
                 setText(el.waveTimer, manual ? 'Resting' : fmtTime(this.wave.timer));
                 el.waveTimer.classList.toggle('danger', !manual && this.wave.timer < 10);
                 el.waveTimer.classList.toggle('rest', manual);
-                setText(el.waveInfo, manual ? `Rest · collectors ${Math.round(CFG.restRate * 100)}%` : `Next ${this.wave.number + 1} · ${this.sideNames(this.wave.nextSides)}`);
+                setText(el.waveInfo, manual ? `Collectors at ${Math.round(CFG.restRate * 100)}%` : `Wave ${this.wave.number + 1}, ${this.sideNames(this.wave.nextSides)}`);
             }
             const ra = $('waveActions');
             if (ra) {
@@ -450,12 +466,12 @@
 
             const hours = Math.floor(this.dayTime * 24), mins = Math.floor((this.dayTime * 24 - hours) * 60);
             setText(el.dayTime, `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`);
-            setText(el.dayCount, this.isNight() ? `Day ${this.dayCount} · +25%` : `Day ${this.dayCount}`);
+            setText(el.dayCount, this.isNight() ? `Day ${this.dayCount}, +25%` : `Day ${this.dayCount}`);
             el.dayPanel.classList.toggle('night', this.isNight());
             setText(el.zoom, `${Math.round(this.cam.zoom / this.homeZoom() * 100)}%`);
 
             if (el.combo) {
-                if (this.combo.count >= 3) { setText(el.combo, `COMBO x${this.combo.mult}`); el.combo.classList.add('show'); } else el.combo.classList.remove('show');
+                if (this.combo.count >= 3) { setText(el.combo, `Combo x${this.combo.mult}`); el.combo.classList.add('show'); } else el.combo.classList.remove('show');
             }
 
             // abilities
@@ -542,9 +558,9 @@
             const next = !max && def.upgradeCost ? this.upgradeCostOf(b) : null;
             sel.innerHTML = `
                 <div class="sel-head">
-                    <img class="sel-thumb" alt="" src="${this.thumbURL(b.type)}" width="56" height="56">
+                    <img class="sel-thumb" alt="" src="${this.thumbURL(b.type, b.level)}" width="56" height="56">
                     <div class="sel-info">
-                        <div class="sel-title"><span class="sel-name">${def.name}</span>${def.maxLevel > 1 ? `<span class="sel-lv">Level ${b.level}${max ? ' · MAX' : ` of ${def.maxLevel}`}</span>` : ''}</div>
+                        <div class="sel-title"><span class="sel-name">${def.name}</span>${def.maxLevel > 1 ? `<span class="sel-lv">Level ${b.level}${max ? ' (max)' : ` of ${def.maxLevel}`}</span>` : ''}</div>
                         ${def.decor ? '' : '<div class="sel-hp" id="selHp"><span id="selHpFill"></span><em id="selHpText"></em></div>'}
                     </div>
                     <button class="icon-btn sel-close" type="button" data-act="close" aria-label="Deselect">${ico('close')}</button>
@@ -559,7 +575,7 @@
                     ${b.type === 'wall' ? `<button class="btn small" type="button" data-act="erase" title="Pick whole rows of walls to move or delete">Rows…</button>` : ''}
                     ${canMove ? `<button class="btn small" type="button" data-act="move" title="Move this building" aria-label="Move">${ico('move')}</button>` : ''}
                     <button class="btn small" type="button" data-act="info" title="Details" aria-label="Details">${ico('info')}</button>
-                    ${canMove ? `<button class="btn small danger" type="button" data-act="sell" title="Sell (50% back) · Delete key" aria-label="Sell">${ico('trash')}</button>` : ''}
+                    ${canMove ? `<button class="btn small danger" type="button" data-act="sell" title="Sell, 50% back (Delete)" aria-label="Sell">${ico('trash')}</button>` : ''}
                 </div>`;
             sel._key = key;
             this.updateSelectionLive(true);
@@ -653,7 +669,7 @@
                     : many ? `<button type="button" class="btn small ${ok ? 'good' : ''}" data-upg="${g.type}|${g.level}" ${ok ? '' : 'disabled'}>Upgrade all</button>`
                            : `<button type="button" class="btn small ${ok ? 'good' : ''}" data-up="${b.id}" ${ok ? '' : 'disabled'}>Upgrade</button>`;
                 return `<div class="up-row${ok ? ' ready' : ''}${many ? ' group' : ''}${locked ? ' locked' : ''}" data-focus="${b.id}">
-                    <img class="up-thumb" alt="" width="40" height="40" src="${this.thumbURL(b.type)}">
+                    <img class="up-thumb" alt="" width="40" height="40" src="${this.thumbURL(b.type, b.level)}">
                     <div class="up-info"><div class="up-name">${def.name}${many ? `<span class="up-count">x${n}</span>` : ''}<small>Lv ${b.level} → ${b.level + 1}</small></div><div class="up-gain">${gain}</div><div class="up-cost">${this.upgradeChips(b)}${many ? '<span class="chip free">each</span>' : ''}</div></div>
                     ${act}
                 </div>`;
@@ -682,7 +698,7 @@
                 const next = open.slice().sort((a, z) => a.c$ - z.c$)[0];
                 if (next) text = `Cheapest next: ${BLD[next.b.type].name} for ${Object.entries(next.cost).map(([k, v]) => `${fmt(v)} ${U.resSymbol(k).toLowerCase()}`).join(' + ')}.`;
                 else if (locked) text = 'Everything is waiting on the Town Hall. Upgrade it to unlock more levels.';
-            } else text = `${ready} upgrade${ready > 1 ? 's' : ''} ready now.${locked ? ' Greyed rows need a higher Town Hall level.' : ''}`;
+            } else text = `${ready} upgrade${ready > 1 ? 's' : ''} ready now.${locked ? ' Grayed rows need a higher Town Hall level.' : ''}`;
             if (note._t !== text) { note._t = text; note.textContent = text; note.hidden = !text; }
         }
 
@@ -708,7 +724,7 @@
                 return `<div class="perk"><div class="perk-info"><b>${p.name}</b><span>${p.desc}</span><em>Rank ${r} / ${p.max}</em></div>
                     <button type="button" class="btn small ${!maxed && this.crowns >= cost ? 'gold' : ''}" data-perk="${k}" ${maxed || this.crowns < cost ? 'disabled' : ''}>${maxed ? 'Max' : `${cost} ${ico('crown')}`}</button></div>`;
             }).join('');
-            const asc = `<div class="crown-row">${ico('crown', 'big')}<div><b>${this.crowns}</b> crown${this.crowns === 1 ? '' : 's'}<small>${this.ascensions} ascension${this.ascensions === 1 ? '' : 's'} · reign ${this.ascensions + 1}</small></div></div>
+            const asc = `<div class="crown-row">${ico('crown', 'big')}<div><b>${this.crowns}</b> crown${this.crowns === 1 ? '' : 's'}<small>${this.ascensions} ascension${this.ascensions === 1 ? '' : 's'}, reign ${this.ascensions + 1}</small></div></div>
                 <p class="hint">Ascending starts a new reign: your buildings, level, wave and resources reset. Crowns, perks, gems, achievements and statistics stay. ${can ? `Right now it would earn <b>${gain} crown${gain === 1 ? '' : 's'}</b>.` : `Survive ${CFG.ascendMinWave} waves to unlock it (${this.wavesSurvived()} so far).`}</p>
                 <button type="button" class="btn ascend" data-ascend="1" ${can ? '' : 'disabled'}>${ico('crown')}${can ? `Ascend for ${gain} crown${gain === 1 ? '' : 's'}` : `Ascend (needs ${CFG.ascendMinWave} waves)`}</button>
                 <div class="perks">${perks}</div>`;
@@ -725,7 +741,7 @@
             setHtml($('armyList'), rows.map(([l, v]) => `<div class="stat-row"><span>${l}</span><span class="val">${v}</span></div>`).join(''));
             setHtml($('achievementList'), ACHS.map(a => `<div class="achievement ${this.achievements[a.id] ? 'done' : ''}" title="${esc(a.desc)}">${ico(this.achievements[a.id] ? 'trophy' : 'lock')}<div class="achievement-body"><div class="achievement-name">${a.name}</div><div class="achievement-desc">${a.desc}</div></div></div>`).join(''));
             const S = this.stats;
-            const st = [['Buildings built', S.built], ['Upgrades', S.upgrades], ['Raiders slain', S.kills], ['Golems toppled', S.bosses], ['Collections', S.clicks], ['Treasure Goblins caught', S.goblins], ['Spells cast', S.spells], ['Best combo', 'x' + S.maxCombo], ['Gold earned', fmt(S.goldEarned)], ['Waves cleared', S.wavesCleared], ['XP earned', fmt(S.xpEarned)], ['Highest level', this.best.level], ['Furthest wave', this.best.wave], ['Time played', fmtDuration(S.playTime)], ['Storage cap', fmt(this.cap())], ['Gold multiplier', `x${(this.goldMult * this.prodMult()).toFixed(2)}`], ['XP multiplier', `x${this.xpMult.toFixed(2)}`], ['Prosperity', `+${(this.prosperity * 100).toFixed(1)}%`]];
+            const st = [['Buildings built', S.built], ['Upgrades', S.upgrades], ['Raiders slain', S.kills], ['Golems toppled', S.bosses], ['Collections', S.clicks], ['Thieves caught', S.goblins], ['Spells cast', S.spells], ['Best combo', 'x' + S.maxCombo], ['Gold earned', fmt(S.goldEarned)], ['Waves cleared', S.wavesCleared], ['XP earned', fmt(S.xpEarned)], ['Highest level', this.best.level], ['Furthest wave', this.best.wave], ['Time played', fmtDuration(S.playTime)], ['Storage cap', fmt(this.cap())], ['Gold multiplier', `x${(this.goldMult * this.prodMult()).toFixed(2)}`], ['XP multiplier', `x${this.xpMult.toFixed(2)}`], ['Prosperity', `+${(this.prosperity * 100).toFixed(1)}%`]];
             setHtml($('statList'), st.map(([l, v]) => `<div class="stat-row"><span>${l}</span><span class="val">${v}</span></div>`).join(''));
         }
 
@@ -974,7 +990,7 @@
                 [['Space'], 'Collect every ready coin bubble'], [['F'], 'Freeze all raiders'], [['U'], 'Upgrade the selected building (or the cheapest one)'],
                 [['P'], 'Pause / resume'], [['X'], 'Game speed x1 / x2 / x3 / x5'], [['N'], 'Start the next raid now'], [['Z'], 'Rest between raids (raids wait, collectors at half rate)'], [['K'], 'Repair everything'], [['E'], 'Row tool: click a row or column to pick it all, then move or delete it'], [['G'], 'Show only walls while placing, moving or picking'], [['B'], 'Scoreboard'], [['Delete'], 'Delete the selected building or picked group'], [['←', '↑', '↓', '→'], 'Nudge the selected building or group one tile'], [['W'], 'War Cry'], [['L'], 'Lightning, then click the map'],
                 [['A'], 'Auto-collect on / off'], [['R'], 'Rally defenses'], [['M'], 'Sound on / off'], [['T'], 'Light / dark theme'],
-                [['V'], 'Cycle the camera angle'], [['1', '2', '3', '4', '5'], 'Build · Upgrade · Kingdom · Co-op · Menu'],
+                [['V'], 'Cycle the camera angle'], [['1', '2', '3', '4', '5'], 'Build, Upgrade, Kingdom, Co-op, Menu'],
                 [['+', '−'], 'Zoom'], [['0'], 'Back to the Town Hall'], [['Esc'], 'Cancel, deselect, close'],
                 [['Click'], 'Select a building (anywhere on its picture)'], [['Double-click'], 'Upgrade it right away'],
                 [['Drag'], 'Pan the map, or move the selected building'], [['?'], 'How to play'],
@@ -983,7 +999,7 @@
                 <table class="keys">${rows.map(([k, w]) => `<tr><td>${k.map(x => `<kbd>${x}</kbd>`).join('')}</td><td>${w}</td></tr>`).join('')}</table>`);
         }
         showOfflineSummary(sec, got, capped) {
-            const boxes = [['gold', 'Gold'], ['elixir', 'Elixir'], ['dark', 'Dark elixir']].filter(([k]) => got[k] >= 1)
+            const boxes = [['gold', 'Gold'], ['elixir', 'Elixir'], ['dark', 'Ember']].filter(([k]) => got[k] >= 1)
                 .map(([k, name]) => `<div class="stat-box ${k}"><div class="label">${name}</div><div class="value">${ico(RES_ICON[k])}+${fmt(got[k])}</div></div>`).join('');
             this.openPlainModal(`<h2 id="modalTitle">Welcome back</h2>
                 <div class="subtitle">You were away for ${fmtDuration(sec)}. ${boxes ? 'The kingdom kept working:' : 'Your storage was already full, so nothing new came in.'}</div>
@@ -1003,7 +1019,7 @@
             if (def.defense) { const d = def.defense(b.level); stats.push(['Cooldown', d.cd + 's']); if (d.splash) stats.push(['Splash radius', d.splash + ' tiles']); if (d.minRange) stats.push(['Dead zone', d.minRange + ' tiles']); stats.push(['Targets', b.type === 'airdef' ? 'Flying only' : (b.type === 'cannon' || b.type === 'mortar' ? 'Ground only' : 'Ground and air')]); }
             const tier = tierOf(b.type, b.level);
             this.openPlainModal(`<h2 id="modalTitle">${def.name}</h2><div class="subtitle">${def.desc}</div>
-                <div class="modal-pic"><img alt="" src="${this.thumbURL(b.type)}" width="96" height="96"></div>
+                <div class="modal-pic"><img alt="" src="${this.thumbURL(b.type, b.level)}" width="140" height="140"></div>
                 <div class="stat-grid">${stats.map(([l, v]) => `<div class="stat-box"><div class="label">${l}</div><div class="value">${v}</div></div>`).join('')}</div>
                 ${def.maxLevel > 1 ? `<div class="modal-hint">Appearance changes at levels ${[1, ...U.tierLevels(b.type)].join(', ')} (now look ${tier} of ${U.tierCount(b.type)}).</div>` : ''}`);
             this.modalBuilding = b;

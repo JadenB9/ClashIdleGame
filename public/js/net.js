@@ -14,7 +14,7 @@
                 console.warn('PeerJS not loaded, co-op disabled');
                 const codeEl = document.getElementById('gameCode');
                 if (codeEl) codeEl.textContent = 'OFFLINE';
-                this.setRelayStatus('offline', 'Co-op offline — the PeerJS script did not load');
+                this.setRelayStatus('offline', 'Co-op is offline: the PeerJS script did not load');
                 return;
             }
 
@@ -30,7 +30,7 @@
 
                 peer.on('open', () => {
                     this.coop.reconnectTries = 0;
-                    this.setRelayStatus('ready', 'Ready — share your code');
+                    this.setRelayStatus('ready', 'Ready. Share your code.');
                 });
 
                 peer.on('connection', (conn) => {
@@ -42,7 +42,7 @@
                 // can't be made until we're back, so get back.
                 peer.on('disconnected', () => {
                     if (this.coop.peer !== peer) return;
-                    this.setRelayStatus('lost', 'Relay lost — reconnecting…');
+                    this.setRelayStatus('lost', 'Relay lost, reconnecting…');
                     this.scheduleReconnect(peer);
                 });
 
@@ -69,11 +69,11 @@
                     } else if (type === 'browser-incompatible') {
                         this.setRelayStatus('offline', 'Co-op needs a browser with WebRTC');
                     } else if (type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed') {
-                        this.setRelayStatus('error', 'Relay unreachable — co-op offline');
+                        this.setRelayStatus('error', 'Relay unreachable, co-op is offline');
                         this.scheduleReconnect(peer);
                     } else if (type === 'webrtc') {
                         clearTimeout(this._connectTimer);
-                        this.toast('Connection failed — the two networks could not link up', 'error');
+                        this.toast('Connection failed: the two networks could not link up', 'error');
                     } else {
                         console.warn('Peer error:', type, err && err.message);
                     }
@@ -87,7 +87,7 @@
                 this.coop.peer = createPeer(this.coop.code);
             } catch (e) {
                 console.warn('Co-op init failed:', e);
-                this.setRelayStatus('offline', 'Co-op offline — this browser cannot open a peer link');
+                this.setRelayStatus('offline', 'Co-op is offline: this browser cannot open a peer link');
             }
         }
 
@@ -98,7 +98,7 @@
             if (this.coop.reconnectTimer || this.coop.peer !== peer || !this._createPeer) return;
             const tries = this.coop.reconnectTries++;
             if (tries >= 5) {
-                this.setRelayStatus('error', 'Relay unreachable — reload the page to retry co-op');
+                this.setRelayStatus('error', 'Relay unreachable. Reload the page to retry co-op.');
                 return;
             }
             const wait = Math.min(30000, 2000 * Math.pow(2, tries));
@@ -186,7 +186,7 @@
             if (!peer) { this.toast('Co-op not available', 'error'); return; }
             if (this.coop.connected) { this.toast('Already connected', 'warn'); return; }
             if (peer.destroyed || peer.disconnected) {
-                this.toast('Not on the relay yet — trying to reconnect', 'warn');
+                this.toast('Not on the relay yet, trying to reconnect', 'warn');
                 this.scheduleReconnect(peer);
                 return;
             }
@@ -203,7 +203,7 @@
             clearTimeout(this._connectTimer);
             this._connectTimer = setTimeout(() => {
                 if (!this.coop.connected) {
-                    this.toast('Connection timed out — is your partner online?', 'error');
+                    this.toast('Connection timed out. Is your partner online?', 'error');
                     try { conn.close(); } catch (_) {}
                 }
             }, 12000);
@@ -216,7 +216,7 @@
 
             conn.on('error', () => {
                 clearTimeout(this._connectTimer);
-                this.toast('Connection failed — check the code', 'error');
+                this.toast('Connection failed. Check the code.', 'error');
             });
         }
 
@@ -299,7 +299,7 @@
 
             this.audio.levelup();
             this.toast('Co-op connected!', 'success');
-            this.showAlert('⚔ ALLY JOINED ⚔', 2);
+            this.showAlert('Ally joined', 2);
             this.updateCoopUI();
 
             // Send initial state immediately
@@ -320,7 +320,7 @@
             }
             if (wasConnected) {
                 this.toast('Partner disconnected', 'warn');
-                this.showAlert('ALLY LEFT', 2);
+                this.showAlert('Ally left', 2);
             }
             this.updateCoopUI();
         }
@@ -452,7 +452,7 @@
             } else {
                 amount = Math.floor((this.res[resource] || 0) * 0.1);
                 if (amount < 1) {
-                    this.toast(`Not enough ${resource} to send`, 'warn');
+                    this.toast(`Not enough ${this.resSymbol(resource).toLowerCase()} to send`, 'warn');
                     this.audio.error();
                     return;
                 }
@@ -472,7 +472,7 @@
                 return;
             }
             this.audio.coin();
-            this.toast(`Sent ${fmt(amount)} ${this.resSymbol(resource)} to partner`, 'success');
+            this.toast(`Sent ${fmt(amount)} ${this.resSymbol(resource).toLowerCase()} to partner`, 'success');
             this.pulseRes(resource);
             this.updateUI();
         }
@@ -486,9 +486,9 @@
             if (resource === 'gems') amount = 1; // the send button only ever gives 1
             amount = this.addRes(resource, amount);
             this.audio.levelup();
-            this.toast(`${String(from || 'Your partner').slice(0, 40)} sent you ${fmt(amount)} ${this.resSymbol(resource)}!`, 'success');
+            this.toast(`${String(from || 'Your partner').slice(0, 40)} sent you ${fmt(amount)} ${this.resSymbol(resource).toLowerCase()}`, 'success');
             this.pulseRes(resource);
-            this.showAlert(`♦ GIFT: +${fmt(amount)} ${resource.toUpperCase()} ♦`, 2);
+            this.showAlert(`Gift: +${fmt(amount)} ${this.resSymbol(resource).toLowerCase()}`, 2);
             this.updateUI();
         }
 
@@ -521,7 +521,7 @@
             if (!s) return;
 
             const nameEl = document.getElementById('partnerName');
-            if (nameEl) nameEl.textContent = `${s.name} · Lv ${s.level}`;
+            if (nameEl) nameEl.textContent = `${s.name}, level ${s.level}`;
 
             // Partner state went through sanitizePeerState() on arrival; it still
             // only ever lands via textContent
@@ -529,11 +529,12 @@
             if (resEl) {
                 const r = s.res || {};
                 resEl.replaceChildren(...[
-                    ['gold', '◈', r.gold], ['elixir', '❂', r.elixir], ['dark', '✦', r.dark], ['gem', '♦', r.gems],
-                ].map(([cls, sym, v]) => {
+                    ['gold', 'coin', r.gold], ['elixir', 'elixir', r.elixir], ['dark', 'dark', r.dark], ['gem', 'gem', r.gems],
+                ].map(([cls, icon, v]) => {
                     const span = document.createElement('span');
                     span.className = 'p-res ' + cls;
-                    span.textContent = `${sym} ${fmt(Number(v))}`;
+                    span.innerHTML = `<svg class="ico" aria-hidden="true"><use href="#i-${icon}"/></svg> `;
+                    span.append(fmt(Number(v)));
                     return span;
                 }));
             }
@@ -541,9 +542,9 @@
             const waveEl = document.getElementById('partnerWave');
             if (waveEl && s.wave) {
                 if (s.wave.active) {
-                    waveEl.textContent = `Wave ${s.wave.number} · ${s.enemies} enemies · ${s.boost ? '⚡BOOSTED' : ''} ${s.warCry ? '🔥WAR CRY' : ''}`;
+                    waveEl.textContent = `Wave ${s.wave.number}, ${s.enemies} raiders${s.boost ? ', boosted' : ''}${s.warCry ? ', war cry' : ''}`;
                 } else {
-                    waveEl.textContent = `Wave ${s.wave.number} · Next in ${fmtTime(s.wave.timer)} · Day ${s.dayCount}`;
+                    waveEl.textContent = `Wave ${s.wave.number}, next in ${fmtTime(s.wave.timer)}, day ${s.dayCount}`;
                 }
             }
 
@@ -685,7 +686,7 @@
                 console.error('Save failed', e);
                 if (!this._saveWarned) {
                     this._saveWarned = true;
-                    this.toast('Could not save — browser storage is full or blocked. Use Export to keep a copy.', 'error');
+                    this.toast('Could not save: browser storage is full or blocked. Use Export to keep a copy.', 'error');
                 }
                 return false;
             }
@@ -902,15 +903,15 @@
             const parts = [];
             if (got.gold >= 1) parts.push(`${fmt(got.gold)} gold`);
             if (got.elixir >= 1) parts.push(`${fmt(got.elixir)} elixir`);
-            if (got.dark >= 1) parts.push(`${fmt(got.dark)} dark`);
+            if (got.dark >= 1) parts.push(`${fmt(got.dark)} ember`);
             const away = fmtDuration(sec) + (sec > CFG.offlineMaxSec ? ' (earnings cap at 4h)' : '');
             const anyRate = this.rates.gold + this.rates.elixir + this.rates.dark > 0;
             if (sec >= CFG.offlineSummarySec && anyRate) {
                 setTimeout(() => this.showOfflineSummary(sec, got, sec > CFG.offlineMaxSec), 800);
             } else if (parts.length) {
-                setTimeout(() => this.toast(`Away ${away}: +${parts.join(' · ')}`, 'success'), 800);
+                setTimeout(() => this.toast(`Away ${away}: +${parts.join(', ')}`, 'success'), 800);
             } else if (anyRate) {
-                setTimeout(() => this.toast(`Away ${away} — storage was already full`, 'warn'), 800);
+                setTimeout(() => this.toast(`Away ${away}. Your vaults were already full.`, 'warn'), 800);
             }
             return got;
         }

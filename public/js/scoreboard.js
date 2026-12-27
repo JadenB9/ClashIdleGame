@@ -134,7 +134,7 @@
             const cols = [['level', 'Lv', (p) => p.level], ['xp', 'XP', (p) => fmt(p.xp)], ['wave', 'Wave', (p) => p.wave], ['crowns', 'Crowns', (p) => p.crowns], ['kills', 'Kills', (p) => fmt(p.kills)], ['gold', 'Gold', (p) => fmt(p.gold)]];
             const rows = data.players.map((p, i) => `<tr class="${p.pid === mine ? 'me' : ''}">
                 <td class="rk">${i + 1}</td>
-                <td class="nm"><b>${esc(p.name)}</b>${p.pid === mine ? ' <em>you</em>' : ''}<small>${p.ascensions} ascension${p.ascensions === 1 ? '' : 's'} · ${fmt(p.bosses)} golems · ${fmt(p.wavesCleared)} waves cleared · combo x${p.maxCombo} · ${p.achievements} achievements · ${fmtDuration(p.playTime)}</small></td>
+                <td class="nm"><b>${esc(p.name)}</b>${p.pid === mine ? ' <em>you</em>' : ''}<small>${p.ascensions} ascension${p.ascensions === 1 ? '' : 's'}, ${fmt(p.bosses)} golems, ${fmt(p.wavesCleared)} waves cleared, best combo x${p.maxCombo}, ${p.achievements} achievements, played ${fmtDuration(p.playTime)}</small></td>
                 ${cols.map(([k, , f]) => `<td class="${k === sort ? 'on' : ''}">${f(p)}</td>`).join('')}</tr>`).join('');
             box.innerHTML = `<div class="board-scroll"><table class="board"><thead><tr><th>#</th><th>Player</th>${cols.map(([k, l]) => `<th class="${k === sort ? 'on' : ''}">${l}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
                 <p class="hint">${data.total} player${data.total === 1 ? '' : 's'}${data.total > data.players.length ? `, top ${data.players.length} shown` : ''}.</p>`;

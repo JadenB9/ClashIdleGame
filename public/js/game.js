@@ -1,5 +1,5 @@
 /* ============================================================
-   Kingdom of Ember — Clash Idle
+   Kingdom of Ember: Clash Idle
    Game core: state, economy, combat, camera, input and rendering.
    DOM panels live in ui.js, co-op and saving in net.js, all the
    art in art-*.js and the numbers in data.js.
@@ -87,8 +87,8 @@
     const AIR_ONLY = new Set(['airdef']);
     const MARGIN = 5 * S;                   // free tiles around the grid that raiders may walk on
     const COST_WALL = 6 * S, COST_BLDG = 12;   // walking cost per tile: chewing through a wall, or through a building
-    const TIER_COL = ['#c98a52', '#d5dde6', '#ffd34a', '#ff6fb1', '#9af0ff', '#ff9a4a'];
-    const TIER_GLOW = [null, null, '#ffd86a', '#ff6a8a', '#ffd86a', '#ff8a3a'];   // ground aura for the upper looks
+    const TIER_COL = ['#d6a673', '#d5d2c8', '#7fcfa8', '#f0b84a', '#f0b84a', '#ff8a4c'];   // timber, stone, slate and copper, brass; walls go on to ember
+    const TIER_GLOW = [null, null, '#ffcf7a', '#ff8a3a'];   // ground aura for the upper looks
     const easeOutBack = (t) => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
     // ---------- MAIN GAME ----------
@@ -596,7 +596,7 @@
             const k = e.key;
             if (e.repeat && 'frwulp xekz'.includes(k.toLowerCase()) && k !== 'Escape') return;
             if (k === 'Escape') {
-                if (this.gmove) { this.gmove = null; this.input.gdrag = this.input.gfollow = false; this.toast('Move cancelled', 'warn'); this.updateGroupBar(); }
+                if (this.gmove) { this.gmove = null; this.input.gdrag = this.input.gfollow = false; this.toast('Move canceled', 'warn'); this.updateGroupBar(); }
                 else if (this.group.length) { this.group = []; this.updateGroupBar(); }
                 else if (this.buildMode || this.moveMode || this.spellMode || this.selectMode) this.cancelModes();
                 else if (document.getElementById('modal').classList.contains('open')) this.closeModal();
@@ -773,7 +773,7 @@
         // A building steps up to its next look: light pillar, shock rings, a burst in the new tier's colour
         evolveFx(b, p, quiet) {
             const tier = tierOf(b.type, b.level), col = TIER_COL[tier - 1] || '#ffe066', wall = b.type === 'wall';
-            if (this.popups.length < 40) this.floatText(wall && quiet ? '' : 'NEW LOOK', p.x, p.y - (wall ? 44 : 78), '#9af0ff');
+            if (this.popups.length < 40) this.floatText(wall && quiet ? '' : 'New look', p.x, p.y - (wall ? 44 : 78), '#9af0ff');
             if (quiet && wall) return;
             const n = wall ? 14 : 40;
             for (let i = 0; i < n && this.particles.length < 380; i++) {
@@ -1030,7 +1030,7 @@
             if (!this.tipsSeen.sides) { this.tipsSeen.sides = true; setTimeout(() => this.toast('Red arrows show which side the raid comes from. Put towers and walls there.', 'tip'), 1500); }
             const boss = this.wave.queue.includes('golem');
             this.toast(boss ? `Wave ${this.wave.number}: a Stone Golem approaches!` : `Wave ${this.wave.number}: ${this.wave.total} raiders incoming`, 'warn');
-            this.showAlert(boss ? `BOSS WAVE ${this.wave.number}` : `WAVE ${this.wave.number}`, 3, boss);
+            this.showAlert(boss ? `Boss wave ${this.wave.number}` : `Wave ${this.wave.number}`, 3, boss);
         }
 
         // 'at' puts a summoned minion where its witch stands instead of on the map edge
@@ -1064,7 +1064,7 @@
         pickTarget(e) {
             const T = ENEMY[e.kind], pref = T.prefers;
             let best = null, bestD = Infinity;
-            if (pref === 'wall') {           // Wall Breakers run for the nearest wall; with none left they behave like anyone else
+            if (pref === 'wall') {           // Sappers run for the nearest wall; with none left they behave like anyone else
                 for (const b of this.buildings) {
                     if (b.type !== 'wall' || b.hp <= 0) continue;
                     const d = Math.hypot(b.tx + 0.5 - e.tx, b.ty + 0.5 - e.ty);
@@ -1095,7 +1095,7 @@
         }
 
         // Walking cost of every tile (open ground 1, wall chewed through, building chewed through, decoration solid).
-        // Hog Riders hop walls, so they get a copy where walls cost nothing extra. Rebuilt whenever the grid changes.
+        // Elk Riders leap walls, so they get a copy where walls cost nothing extra. Rebuilt whenever the grid changes.
         costGrid(jump) {
             const key = jump ? '_costJ' : '_cost';
             if (this[key] && this[key].ver === this.gridVer) return this[key];
@@ -1206,7 +1206,7 @@
                             const blocker = this.cell(step.tx, step.ty);
                             const cx = step.tx + 0.5 + e.off.x, cy = step.ty + 0.5 + e.off.y;
                             const dx = cx - e.tx, dy = cy - e.ty, d = Math.hypot(dx, dy) || 1;
-                            const hops = blocker && e.jump && blocker.type === 'wall';       // a Hog Rider simply leaps the wall
+                            const hops = blocker && e.jump && blocker.type === 'wall';       // an elk simply leaps the wall
                             if (blocker && blocker !== tgt && !hops && this.distToBuilding(e.tx, e.ty, blocker) < 0.9) attack = blocker;
                             else { moveX = dx / d; moveY = dy / d; }
                         }
@@ -1247,7 +1247,7 @@
         }
 
         enemyStrike(e, b) {
-            if (e.bomb) { this.wallBreakerBlast(e); return; }
+            if (e.bomb) { this.sapperBlast(e); return; }
             if (e.ranged) {      // ranged: throw, shoot or cast something
                 const from = { x: e.x, y: e.y - 14 }, c = this.centerOf(b);
                 const type = ({ skeleton: 'bone', archer: 'earrow', wizard: 'fireorb', witch: 'darkorb' })[e.kind] || 'bone';
@@ -1266,8 +1266,8 @@
                 if (this.distToBuilding(cx, cy, o) <= radius) this.damageBuilding(o, dmg, e);
             }
         }
-        // A Wall Breaker runs up, drops its barrel and is gone; walls take the worst of it
-        wallBreakerBlast(e) {
+        // A Sapper runs up, drops its barrel and is gone; walls take the worst of it
+        sapperBlast(e) {
             const p = { x: e.x, y: e.y };
             for (let i = 0; i < 26; i++) this.particles.push({ x: p.x + rand(-6, 6), y: p.y - rand(0, 12), vx: rand(-170, 170), vy: rand(-220, -30), life: 0.9, max: 0.9, color: i % 3 === 0 ? '#ffe070' : (i % 3 === 1 ? '#ff7a35' : '#4a4048'), size: rand(3, 6), kind: 'p' });
             this.particles.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.5, max: 0.5, color: '#ffb050', size: 40, kind: 'ring' });
@@ -1450,7 +1450,7 @@
             if (e.dead) return;
             e.dead = true;
             if (!ENEMY[e.kind].summoned) this.stats.kills++;
-            if (e.boss) { this.stats.bosses++; this.res.gems += 5; this.floatText('+5 gems', e.x, e.y - 50, '#5cd8ff'); this.shake = Math.max(this.shake, 8); this.showAlert('GOLEM DEFEATED', 2.5); }
+            if (e.boss) { this.stats.bosses++; this.res.gems += 5; this.floatText('+5 gems', e.x, e.y - 50, '#5cd8ff'); this.shake = Math.max(this.shake, 8); this.showAlert('The golem falls', 2.5); }
             const loot = Math.round(e.reward.gold * (1 + 0.25 * this.boon('loot')) * this.diff().loot);
             this.stats.goldEarned += this.addRes('gold', loot);
             this.gainXp(e.reward.xp);
@@ -1478,7 +1478,7 @@
                 this.audio.levelup();
                 this.toast(`Level up! You are level ${this.player.level}`, 'success');
                 this.res.gems += 1;
-                this.showAlert(`LEVEL ${this.player.level}`, 2.5);
+                this.showAlert(`Level ${this.player.level}`, 2.5);
                 const unlocked = Object.values(BLD).filter(d => d.unlockLevel === this.player.level).map(d => d.name);
                 if (unlocked.length) setTimeout(() => this.toast(`Unlocked: ${unlocked.join(', ')}`, 'success'), 700);
                 this.buildMenu(true);
@@ -1526,11 +1526,11 @@
                 const amt = Math.floor(v * m);
                 const got = this.addRes(k, amt);
                 if (k === 'gold') this.stats.goldEarned += got;
-                this.floatText(got === 0 ? 'FULL' : `+${fmt(amt)}`, p.x, p.y - 48 - i * 14, got === 0 ? '#ff9a6b' : this.resColor(k));
+                this.floatText(got === 0 ? 'Full' : `+${fmt(amt)}`, p.x, p.y - 48 - i * 14, got === 0 ? '#ff9a6b' : this.resColor(k));
                 if (!opt.quiet) for (let n = 0; n < 4; n++) this.particles.push({ x: p.x + rand(-8, 8), y: p.y - 24, vx: rand(-40, 40), vy: -rand(90, 150), life: 0.9, max: 0.9, color: this.resColor(k), size: 4, kind: 'coin' });
                 firstKey = firstKey || k; i++;
             }
-            if (!opt.noCombo && this.combo.count >= 3) { this.floatText(`COMBO x${this.combo.mult}`, p.x, p.y - 76, '#ffc857'); this.audio.combo(); }
+            if (!opt.noCombo && this.combo.count >= 3) { this.floatText(`Combo x${this.combo.mult}`, p.x, p.y - 76, '#ffc857'); this.audio.combo(); }
             if (!opt.noCombo) this.stats.clicks++;
             this.stats.collects++;
             b.pop = 1;
@@ -1611,7 +1611,7 @@
             this.warCry.active = true; this.warCry.timeLeft = 15; this.warCry.cooldown = 90;
             this.audio.spell();
             this.toast('War Cry! Towers hit 50% harder for 15s', 'success');
-            this.showAlert('WAR CRY', 2);
+            this.showAlert('War cry!', 2);
         }
 
         togglePause() {
@@ -1627,7 +1627,7 @@
             this.toast(`Game speed x${this.speed}`, 'success');
         }
 
-        // ---------- treasure goblin ----------
+        // ---------- thieving goblin ----------
         spawnGoblin() {
             const side = randi(0, 4);
             const g = CFG.gridW, m = 2 * S, o = 3 * S, v = 1.9 * S;
@@ -1638,8 +1638,8 @@
             else { a = [-o, rand(m, g - m)]; b = [g + o, rand(m, g - m)]; }
             const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
             this.goblin = { tx: a[0], ty: a[1], vx: dx / d * v, vy: dy / d * v, x: 0, y: 0, dir: 1, ph: 0, left: d / v + 1, gone: false };
-            this.showAlert('A TREASURE GOBLIN!', 2.2);
-            if (!this.tipsSeen.goblin) { this.tipsSeen.goblin = true; this.toast('Tap the Treasure Goblin before it escapes: gold and gems!', 'tip'); }
+            this.showAlert('A thief on the moor!', 2.2);
+            if (!this.tipsSeen.goblin) { this.tipsSeen.goblin = true; this.toast('Tap the thief before it gets away: its sack holds gold and gems.', 'tip'); }
             this.audio.beep(1568, 0.12, 'triangle', 0.3); setTimeout(() => this.audio.beep(2093, 0.16, 'triangle', 0.3), 120);
         }
         goblinTick(dt) {
@@ -1655,7 +1655,7 @@
             const p = this.worldIso(gb.tx, gb.ty);
             gb.x = p.x; gb.y = p.y - Math.abs(Math.sin(gb.ph)) * 4;
             if (Math.random() < dt * 14) this.particles.push({ x: gb.x + rand(-6, 6), y: gb.y - rand(6, 26), vx: rand(-14, 14), vy: rand(-30, -8), life: 0.7, max: 0.7, color: '#ffe066', size: rand(1.5, 3), kind: 'spark' });
-            if (gb.left <= 0) { this.goblin = null; this.toast('The Treasure Goblin got away', 'warn'); }
+            if (gb.left <= 0) { this.goblin = null; this.toast('The thief got away', 'warn'); }
         }
         catchGoblin() {
             const gb = this.goblin; if (!gb) return;
@@ -1666,11 +1666,11 @@
             const gems = 1 + (Math.random() < 0.3 ? 1 : 0);
             this.res.gems += gems;
             for (let i = 0; i < 40; i++) this.particles.push({ x: gb.x, y: gb.y - 14, vx: rand(-140, 140), vy: -rand(80, 240), life: 1.1, max: 1.1, color: i % 4 ? '#ffd34a' : '#5cd8ff', size: rand(3, 5), kind: 'coin' });
-            this.floatText(got > 0 ? `+${fmt(got)}` : 'STORAGE FULL', gb.x, gb.y - 40, '#ffc857');
+            this.floatText(got > 0 ? `+${fmt(got)}` : 'Storage full', gb.x, gb.y - 40, '#ffc857');
             this.floatText(`+${gems} gem${gems > 1 ? 's' : ''}`, gb.x, gb.y - 60, '#5cd8ff');
             this.audio.coin(); this.audio.levelup();
             this.goblin = null;
-            this.toast('Caught the Treasure Goblin!', 'success');
+            this.toast('Caught the thief!', 'success');
             this.updateUI(); this.checkAchievements();
         }
 
@@ -1755,7 +1755,7 @@
             this.checkAchievements();
             this.buildMenu(true); this.refreshSelection(); this.updateUI();
             this.centerCamera();
-            this.showAlert(`REIGN ${this.ascensions + 1} BEGINS`, 3.5);
+            this.showAlert(`Reign ${this.ascensions + 1} begins`, 3.5);
             this.toast(skipGain ? 'A new reign begins. Crowns and perks are safe.' : `Ascended! +${gain} crown${gain === 1 ? '' : 's'}`, 'success');
             this.audio.levelup();
             this.closeModal(); this.closePanel();
@@ -1779,7 +1779,7 @@
         // ---------- game over ----------
         gameOver() {
             if (this.gameOverShown) return;
-            this.showAlert('KINGDOM FALLEN', 4);
+            this.showAlert('The kingdom has fallen', 4);
             if (this.wave.active) this.wave.number = Math.max(0, this.wave.number - 1);    // the raid that broke you is not survived
             this.wave.active = false; this.wave.spawnLeft = 0; this.wave.timer = CFG.waveBaseSec;
             this.enemies = []; this.projectiles = [];
@@ -1872,7 +1872,7 @@
                     this.res.gems += g;
                     this.gainXp(25 + this.wave.number * 5);
                     this.toast(`Wave ${this.wave.number} cleared  +${g} gems`, 'success');
-                    this.showAlert('WAVE CLEARED', 2);
+                    this.showAlert('Wave cleared', 2);
                     this.checkAchievements();
                     this.pendingBoon = true;
                     clearTimeout(this._boonTimer);
@@ -2434,10 +2434,10 @@
             if (alpha > 0.6) this.drawBuildingFx(g, b, sp, c, t);
         }
 
-        // The upper looks glow on the ground: gold for tier 3, ruby for tier 4; walls get violet, gold and ember
+        // The upper looks throw lantern light on the ground, then ember light
         drawTierAura(g, b, def, sp, c, t, alpha) {
             const tier = tierOf(b.type, b.level);
-            const col = b.type === 'wall' ? ['#000', '#000', '#000', '#a080ff', '#ffd86a', '#ff8a3a'][tier - 1] : TIER_GLOW[tier - 1];
+            const col = b.type === 'wall' ? ['#000', '#000', '#000', '#000', '#ffcf7a', '#ff8a3a'][tier - 1] : TIER_GLOW[tier - 1];
             if (!col || col === '#000' || alpha < 0.5 || def.decor) return;
             const r = (b.type === 'wall' ? 0.55 : def.size * 0.62) * CFG.tileW, pulse = 0.55 + 0.45 * Math.sin(t * 2.2 + b.tx * 0.9 + b.ty * 0.5);
             g.save(); g.globalCompositeOperation = 'lighter';
@@ -2500,13 +2500,13 @@
                     const fh = CFG.tileH * def.size / 2;
                     const tx = c.x, ty = c.y + fh + 6;
                     const max = b.level >= def.maxLevel;
-                    // the badge takes the colour of the building's look: bronze, silver, gold, ruby
+                    // the badge takes the color of the building's look
                     const tcol = TIER_COL[tierOf(b.type, b.level) - 1];
                     const label = max ? 'MAX' : String(b.level);
                     g.font = '700 11px "Clash Heading", "Nunito", sans-serif';
                     const w = Math.max(22, g.measureText(label).width + 14);
                     g.fillStyle = 'rgba(14,10,8,0.88)';
-                    this.pill(g, tx - w / 2, ty - 8, w, 16, 8); g.fill();
+                    this.pill(g, tx - w / 2, ty - 8, w, 16, 3); g.fill();
                     g.strokeStyle = tcol; g.lineWidth = 1.8; g.stroke();
                     g.fillStyle = tcol; g.textAlign = 'center'; g.textBaseline = 'middle';
                     g.fillText(label, tx, ty + 0.5);
@@ -2517,10 +2517,9 @@
                     const bob = Math.sin(t * 4 + b.tx) * 2.5;
                     g.save(); g.translate(r.x, r.y + bob);
                     g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(0, 12, 7, 2.4, 0, 0, TAU); g.fill();
-                    const gr = g.createLinearGradient(0, -r.r, 0, r.r); gr.addColorStop(0, '#8cf07a'); gr.addColorStop(1, '#2ea03a');
-                    g.fillStyle = gr; g.strokeStyle = '#0e3a14'; g.lineWidth = 1.6;
+                    g.fillStyle = '#5d9433'; g.strokeStyle = '#1b2e0d'; g.lineWidth = 1.6;
                     g.beginPath(); g.arc(0, 0, r.r, 0, TAU); g.fill(); g.stroke();
-                    g.fillStyle = '#ffffff'; g.strokeStyle = '#0e3a14'; g.lineWidth = 0.9;
+                    g.fillStyle = '#ffffff'; g.strokeStyle = '#1b2e0d'; g.lineWidth = 0.9;
                     g.beginPath(); g.moveTo(0, -6.4); g.lineTo(6, 0.4); g.lineTo(2.4, 0.4); g.lineTo(2.4, 6); g.lineTo(-2.4, 6); g.lineTo(-2.4, 0.4); g.lineTo(-6, 0.4); g.closePath(); g.fill(); g.stroke();
                     g.restore();
                 }
@@ -2537,17 +2536,23 @@
                         const key = Object.keys(def.clickBonus(1))[0], col = this.resColor(key);
                         g.translate(r.x, r.y + bob); g.scale(pulse, pulse);
                         g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(0, 12, 5, 1.8, 0, 0, TAU); g.fill();
-                        const gr = g.createRadialGradient(-4, -5, 1, 0, 0, r.r);
-                        gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(210,225,255,0.82)');
-                        g.fillStyle = gr; g.strokeStyle = '#1a2240'; g.lineWidth = 1.5;
+                        g.fillStyle = 'rgba(250,244,230,0.95)'; g.strokeStyle = '#2a2118'; g.lineWidth = 1.5;
                         g.beginPath(); g.arc(0, 0, r.r, 0, TAU); g.fill(); g.stroke();
                         g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r.r - 2.6, 0, TAU); g.stroke();
                         if (key === 'gold') {
-                            g.fillStyle = '#ffd34a'; g.strokeStyle = '#7a4a00'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, 4.4, 0, TAU); g.fill(); g.stroke();
-                            g.fillStyle = '#9a5c00'; g.font = '700 7px "Clash Heading", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 0.5);
+                            g.fillStyle = '#e3b04b'; g.strokeStyle = '#4a300a'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 0, 4.8, 0, TAU); g.fill(); g.stroke();
+                            g.strokeStyle = '#a8740f'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, 2.7, 0, TAU); g.stroke();
+                        } else if (key === 'elixir') {      // a corked flask
+                            g.fillStyle = '#4fae74'; g.strokeStyle = '#173d2a'; g.lineWidth = 1.2;
+                            g.beginPath(); g.arc(0, 1.4, 4, -0.95, Math.PI + 0.95); g.lineTo(-1.5, -4); g.lineTo(1.5, -4); g.closePath(); g.fill(); g.stroke();
+                            g.fillStyle = '#9a6a3c'; g.fillRect(-1.8, -6, 3.6, 2.2);
+                        } else if (key === 'dark') {        // a coal with a glowing crack
+                            g.fillStyle = '#3a3230'; g.strokeStyle = '#120e0c'; g.lineWidth = 1.2;
+                            g.beginPath(); g.moveTo(-5, 1.4); g.lineTo(-3, -3.6); g.lineTo(1.6, -4.6); g.lineTo(5, -0.6); g.lineTo(3, 4); g.lineTo(-2.6, 4.4); g.closePath(); g.fill(); g.stroke();
+                            g.strokeStyle = '#ff8a3a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-3, -1.6); g.lineTo(0.4, 0.6); g.lineTo(3, -2); g.moveTo(0.4, 0.6); g.lineTo(-0.6, 3.6); g.stroke();
                         } else {
-                            g.fillStyle = col; g.strokeStyle = '#2a0a50'; g.lineWidth = 1.2;
-                            g.beginPath(); g.moveTo(0, -5); g.quadraticCurveTo(5, 0.7, 0, 5); g.quadraticCurveTo(-5, 0.7, 0, -5); g.fill(); g.stroke();
+                            g.fillStyle = col; g.strokeStyle = '#0f3e4c'; g.lineWidth = 1.2;
+                            g.beginPath(); g.moveTo(-4.8, -1.4); g.lineTo(-2.6, -4.2); g.lineTo(2.6, -4.2); g.lineTo(4.8, -1.4); g.lineTo(0, 5); g.closePath(); g.fill(); g.stroke();
                         }
                         g.restore();
                       }

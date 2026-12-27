@@ -693,34 +693,6 @@
         }
     };
 
-    // Upgraded buildings get pennant posts at their side corners, so the tier reads from across the map:
-    // silver and blue, then gold and purple, then gold with ruby caps and bigger red pennants.
-    // From tier 3 the posts carry burning braziers and tier 4 adds a floating crown of light.
-    const flourish = (g, geo, tier, art) => {
-        if (tier < 2) return;
-        const X = geo.fw * 0.98, y = 2, H = art >= 2 ? 31 : 23;
-        const pole = tier === 2 ? '#d9dee8' : '#f0c040';
-        const flag = tier === 2 ? '#3a78d8' : tier === 3 ? '#8a45c8' : '#e8403c';
-        const len = tier === 4 ? 15 : 10.5, drop = tier === 4 ? 9 : 6.5;
-        g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
-        for (const s of [-1, 1]) {
-            const x = s * X;
-            g.strokeStyle = 'rgba(40,24,6,0.85)'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - H); g.stroke();
-            g.strokeStyle = pole; g.lineWidth = 1.7; g.stroke();
-            g.fillStyle = flag; g.strokeStyle = 'rgba(30,16,12,0.9)'; g.lineWidth = 1;
-            g.beginPath(); g.moveTo(x, y - H); g.lineTo(x + s * len, y - H + drop * 0.5); g.lineTo(x, y - H + drop); g.closePath(); g.fill(); g.stroke();
-            g.fillStyle = tier === 4 ? '#ff5a5a' : pole; g.beginPath(); g.arc(x, y - H, tier === 4 ? 3 : 2.3, 0, 7); g.fill(); g.stroke();
-            if (tier >= 3) {          // brazier bowl on the post, lit by the animation layer
-                g.fillStyle = '#2a2024'; g.strokeStyle = '#0c0808'; g.lineWidth = 0.9;
-                g.beginPath(); g.moveTo(x - 4, y - H * 0.42); g.lineTo(x + 4, y - H * 0.42); g.lineTo(x + 2.4, y - H * 0.42 + 4.4); g.lineTo(x - 2.4, y - H * 0.42 + 4.4); g.closePath(); g.fill(); g.stroke();
-                geo.anchor('fire', x, y - H * 0.42, { s: tier === 4 ? 0.8 : 0.55 });
-                geo.light(x, y - H * 0.42 - 3, 11, tier === 4 ? '#ff7a50' : '#ffb050');
-            }
-        }
-        g.restore();
-        if (tier === 4) geo.anchor('crown', 0, -(art >= 2 ? 190 : 120) * geo.hk, { r: 14 });
-    };
-
     // Which painter-level tier arrays exist: most buildings have 4 looks, walls have 6
     const getSprite = (type, tier, variant = 0) => {
         const key = `${view.name}|${type}|${tier}|${variant}`;
@@ -730,7 +702,7 @@
         const D = K.data.BLD[type];
         const art = U.artSize(type);
         const k = (D.size / CFG.tileDiv) / art;
-        sp = buildSprite((g, geo) => { painter(g, geo, tier, variant); if (type !== 'townhall' && type !== 'wall' && !D.decor) flourish(g, geo, tier, art); }, art, { up: painters[type].up, tier, k, edge: type === 'wall' ? 0.9 : 1.35 });
+        sp = buildSprite((g, geo) => painter(g, geo, tier, variant), art, { up: painters[type].up, tier, k, edge: type === 'wall' ? 0.8 : 1.05 });
         sp.type = type; sp.tier = tier;
         sprites.set(key, sp);
         return sp;

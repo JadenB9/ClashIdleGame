@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- Scripts: the game's own files, PeerJS from unpkg (SRI below), Cloudflare's analytics beacon,
          and the one inline theme script by hash (recompute the sha256 if that script changes).
-         Fonts are served from fonts/, licences beside them. Styles are external only; everything the JS toggles goes through classes or the CSSOM. -->
+         Fonts are served from fonts/, licenses beside them. Styles are external only; everything the JS toggles goes through classes or the CSSOM. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://static.cloudflareinsights.com 'sha256-BCKkW2ZyLWRPps2oQLHtHWzG0qJ73cYKXYsw/CTK4nA='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.j4den.com https://0.peerjs.com wss://0.peerjs.com https://static.cloudflareinsights.com https://cloudflareinsights.com; base-uri 'self'; form-action 'none'; object-src 'none'">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#ece2cc" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#141b2e" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Kingdom of Ember — an idle tower-defense game. Build a village, collect resources, hold off raids and ascend. Saves in your browser.">
-    <title>Kingdom of Ember — Clash Idle</title>
+    <meta name="theme-color" content="#d9d8d1" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1c1a18" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="An idle tower-defense game. Build a village on the moor, tap the mines and wells, hold off the raids. Saves in your browser.">
+    <title>Kingdom of Ember: Clash Idle</title>
     <script>
 // Site theme contract: light mode is data-theme="light" on <html>, dark is the default.
 // Runs before paint so a saved light choice never flashes dark first. Same lines as
@@ -28,25 +28,18 @@
     </script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M3 18.5 2.2 7.6l5.1 4.3L12 4.5l4.7 7.4 5.1-4.3L21 18.5z%27 fill=%27%23f0a41a%27 stroke=%27%236a3c00%27 stroke-width=%271.7%27/%3E%3C/svg%3E">
     <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=20261227b">
+    <link rel="stylesheet" href="css/style.css?v=20261227e">
 </head>
 <body>
-    <!-- Icon sprite. Colour icons carry their own fills; the rest use currentColor. -->
+    <!-- Icon sprite. Color icons carry their own fills; the rest use currentColor. -->
     <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-            <linearGradient id="gCoin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#f0a21a"/></linearGradient>
-            <linearGradient id="gElx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6a8ff"/><stop offset="1" stop-color="#a02ad8"/></linearGradient>
-            <linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6aff"/><stop offset="1" stop-color="#3a1478"/></linearGradient>
-            <linearGradient id="gGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f4ff"/><stop offset="1" stop-color="#28a8e0"/></linearGradient>
-            <linearGradient id="gCrown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#e8a010"/></linearGradient>
-        </defs>
-        <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#gCoin)" stroke="#6a3c00" stroke-width="1.7"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b87810" stroke-width="1.3"/><path d="M12 7.4v9.2M14.4 9.6c-.4-1-1.3-1.5-2.4-1.5-1.3 0-2.3.7-2.3 1.7 0 2.3 4.8 1.1 4.8 3.5 0 1-1.1 1.8-2.5 1.8-1.2 0-2.1-.5-2.5-1.5" fill="none" stroke="#9a5c00" stroke-width="1.3" stroke-linecap="round"/><path d="M5.6 8.6A7.4 7.4 0 0 1 10 4.6" stroke="#fffbe0" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/></symbol>
-        <symbol id="i-elixir" viewBox="0 0 24 24"><path d="M12 2c3.8 4.7 7 8.3 7 12.2a7 7 0 0 1-14 0C5 10.3 8.2 6.7 12 2z" fill="url(#gElx)" stroke="#4a0a70" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.2 14.6a3.9 3.9 0 0 0 3 3.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="14.6" cy="10.6" r="1.1" fill="#fff" opacity=".7"/></symbol>
-        <symbol id="i-dark" viewBox="0 0 24 24"><path d="M12 2c3.8 4.7 7 8.3 7 12.2a7 7 0 0 1-14 0C5 10.3 8.2 6.7 12 2z" fill="url(#gDark)" stroke="#12042a" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 8.4l1.5 3.6 3.5.4-2.7 2.3.9 3.5-3.2-2-3.2 2 .9-3.5L7 12.4l3.5-.4z" fill="#d8b8ff" opacity=".85"/></symbol>
-        <symbol id="i-gem" viewBox="0 0 24 24"><path d="M12 21.5 2.6 9.2 6.2 3.5h11.6l3.6 5.7z" fill="url(#gGem)" stroke="#0a4a78" stroke-width="1.7" stroke-linejoin="round"/><path d="M2.8 9.2h18.4M8.6 3.6 7 9.2l5 12M15.4 3.6 17 9.2l-5 12" fill="none" stroke="#0a4a78" stroke-width="1" opacity=".55"/><path d="M7.6 5.2h3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/></symbol>
-        <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18.5 2.2 7.6l5.1 4.3L12 4.5l4.7 7.4 5.1-4.3L21 18.5z" fill="url(#gCrown)" stroke="#6a3c00" stroke-width="1.7" stroke-linejoin="round"/><path d="M3.4 21h17.2" stroke="#6a3c00" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="13.6" r="1.7" fill="#e8403a" stroke="#6a1010" stroke-width=".9"/><circle cx="7.4" cy="14.6" r="1.1" fill="#4ab0f0"/><circle cx="16.6" cy="14.6" r="1.1" fill="#4ab0f0"/></symbol>
+        <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.8" fill="#e3b04b" stroke="#4a300a" stroke-width="1.7"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a8740f" stroke-width="1.2"/><path d="M7.8 15.4 7.2 9.6l2.7 2L12 8.2l2.1 3.4 2.7-2-.6 5.8z" fill="#8a5c0c"/></symbol>
+        <symbol id="i-elixir" viewBox="0 0 24 24"><path d="M9.4 7.6V4.8h5.2v2.8a7.1 7.1 0 1 1-5.2 0z" fill="#dcebe0" stroke="#173d2a" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 13.4h12a6 6 0 0 1-12 0z" fill="#4fae74"/><path d="M9.4 13.4a1.3 1.3 0 0 1 2.6 0M13.6 13.4a1 1 0 0 1 2 0" fill="#4fae74"/><path d="M8.8 2.2h6.4v2.8H8.8z" fill="#9a6a3c" stroke="#3a2008" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+        <symbol id="i-dark" viewBox="0 0 24 24"><path d="M3 14.6 5.4 7.8l5-4 6.2 1.4 4.4 6-1.6 6.6-6 3.6-7-.8z" fill="#3a3230" stroke="#120e0c" stroke-width="1.7" stroke-linejoin="round"/><path d="m5.6 8.4 5.2 4.2 5.4-7M10.8 12.6l-1.6 7.4M10.8 12.6l8.6 4.6M15 15l.8-5" fill="none" stroke="#e0531c" stroke-width="2.6" stroke-linejoin="round"/><path d="m5.6 8.4 5.2 4.2 5.4-7M10.8 12.6l-1.6 7.4M10.8 12.6l8.6 4.6" fill="none" stroke="#ffc46a" stroke-width="1" stroke-linejoin="round"/></symbol>
+        <symbol id="i-gem" viewBox="0 0 24 24"><path d="M12 21.5 2.6 9.2 6.2 3.5h11.6l3.6 5.7z" fill="#5fb6cc" stroke="#0f3e4c" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 9.2 8.8 3.5h6.4L17 9.2z" fill="#c4ebf2"/><path d="M17 9.2h4.4L12 21.5z" fill="#3a8ba2"/><path d="M2.8 9.2h18.4M8.6 3.6 7 9.2l5 12M15.4 3.6 17 9.2l-5 12" fill="none" stroke="#0f3e4c" stroke-width="1"/></symbol>
+        <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18.5 2.2 7.6l5.1 4.3L12 4.5l4.7 7.4 5.1-4.3L21 18.5z" fill="#e3b04b" stroke="#4a300a" stroke-width="1.7" stroke-linejoin="round"/><path d="M3.4 21h17.2" stroke="#4a300a" stroke-width="1.9"/><path d="M3.4 15.6h17.2" stroke="#a8740f" stroke-width="1.4"/><path d="m12 11 1.7 2.3L12 15.6l-1.7-2.3z" fill="#c0392b" stroke="#4a1008" stroke-width=".8"/></symbol>
         <symbol id="i-hammer" viewBox="0 0 24 24"><path d="m13.6 9.2 8.2 8.2a2 2 0 0 1 0 2.8 2 2 0 0 1-2.8 0l-8.2-8.2" fill="#b07a44" stroke="#3a2008" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 9.8 8.6 4.2a3 3 0 0 1 4.2 0l1.4 1.4-3.2 3.2 2 2-1.4 1.4-1.2-1.2-1.5 1.5L5 9.7z" fill="#c8ccd8" stroke="#2a2e3a" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-        <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 2.6 21 12.4h-5.4V21H8.4v-8.6H3z" fill="#7ee26a" stroke="#14501a" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 11.4 12 6.8" stroke="#eaffd8" stroke-width="1.6" stroke-linecap="round" opacity=".9" fill="none"/></symbol>
+        <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 2.6 21 12.4h-5.4V21H8.4v-8.6H3z" fill="#a9d164" stroke="#22380f" stroke-width="1.8" stroke-linejoin="round"/></symbol>
         <symbol id="i-people" viewBox="0 0 24 24"><circle cx="8.4" cy="8" r="3.4" fill="currentColor"/><path d="M1.8 20c0-3.8 2.9-6.2 6.6-6.2s6.6 2.4 6.6 6.2z" fill="currentColor"/><circle cx="16.8" cy="9" r="2.8" fill="currentColor" opacity=".75"/><path d="M16.4 14.2c3.2.1 5.8 2.1 5.8 5.8h-5.4c0-2-.5-3.9-.4-5.8z" fill="currentColor" opacity=".75"/></symbol>
         <symbol id="i-cog" viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></symbol>
         <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4" fill="#ffd54a" stroke="#7a4a00" stroke-width="1.6"/><path d="M12 2.4v2.8M12 18.8v2.8M2.4 12h2.8M18.8 12h2.8M5.2 5.2l2 2M16.8 16.8l2 2M5.2 18.8l2-2M16.8 7.2l2-2" stroke="#ffb020" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -62,7 +55,7 @@
         <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.6 1.8 4.2 13.6h6.4L9.4 22.2l10.4-12.4h-6.8z" fill="#ffe66a" stroke="#6a4a00" stroke-width="1.7" stroke-linejoin="round"/></symbol>
         <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V3" stroke="#6a4424" stroke-width="2.4" stroke-linecap="round"/><path d="M5.6 4.2c4-2 6.8 2.2 12 0v9c-5.2 2.2-8-2-12 0z" fill="#e8403a" stroke="#5a0e0a" stroke-width="1.7" stroke-linejoin="round"/></symbol>
         <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.2S3 15.4 3 9.4A5 5 0 0 1 12 6.6a5 5 0 0 1 9 2.8c0 6-9 11.8-9 11.8z" fill="#ff6a7a" stroke="#6a1020" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.4 8.4a2.4 2.4 0 0 1 2.4-1.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7" fill="none"/></symbol>
-        <symbol id="i-sack" viewBox="0 0 24 24"><path d="M9 3.2h6l-1.6 3a7.4 7.4 0 0 1 4.6 6.8c0 4.8-2.6 8-6 8s-6-3.2-6-8a7.4 7.4 0 0 1 4.6-6.8z" fill="#c8a050" stroke="#4a2c06" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 6.2h6.8" stroke="#4a2c06" stroke-width="1.8" stroke-linecap="round"/><path d="M12 10.4v6.6M13.8 11.8c-.3-.7-1-1-1.8-1-.9 0-1.7.5-1.7 1.2 0 1.6 3.6.8 3.6 2.6 0 .8-.8 1.4-1.9 1.4-.9 0-1.6-.4-1.9-1.1" fill="none" stroke="#fff3c0" stroke-width="1.2" stroke-linecap="round"/></symbol>
+        <symbol id="i-sack" viewBox="0 0 24 24"><path d="M8.6 3.4h6.8l-1.8 3a7.6 7.6 0 0 1 4.8 7c0 4.8-2.6 7.6-6.4 7.6S5.6 18.2 5.6 13.4a7.6 7.6 0 0 1 4.8-7z" fill="#b98f52" stroke="#3c2408" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.4 6.4h7.2" stroke="#7a2a1c" stroke-width="2.2"/><circle cx="12" cy="14" r="3" fill="#e3b04b" stroke="#4a300a" stroke-width="1.3"/></symbol>
         <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="#ffd34a" stroke="#7a4a00" stroke-width="1.7" stroke-linejoin="round"/></symbol>
         <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 2.6c-4.6 0-8 3.2-8 7.6 0 2.6 1.2 4.4 3 5.6v3.2h10v-3.2c1.8-1.2 3-3 3-5.6 0-4.4-3.4-7.6-8-7.6z" fill="#efe8d4" stroke="#2a2418" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8.8" cy="10.6" r="2" fill="#2a2418"/><circle cx="15.2" cy="10.6" r="2" fill="#2a2418"/><path d="M12 13.4v2.2M9.6 18.4v2.4M12 18.4v2.4M14.4 18.4v2.4" stroke="#2a2418" stroke-width="1.5" stroke-linecap="round"/></symbol>
         <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v11m0 0-4-4m4 4 4-4M4 15v4.4a1.6 1.6 0 0 0 1.6 1.6h12.8a1.6 1.6 0 0 0 1.6-1.6V15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -96,7 +89,7 @@
                         <span class="level-num" id="playerLevel">1</span>
                     </span>
                     <span class="player-meta">
-                        <span class="player-name">Chief Jaden</span>
+                        <span class="player-name" id="playerName">Chief</span>
                         <span class="xp-bar"><span class="xp-fill" id="xpFill"></span></span>
                         <span class="player-xp" id="playerXp">0 / 100 XP</span>
                     </span>
@@ -117,10 +110,10 @@
                         <span class="res-val" id="val-elixir">0</span>
                         <span class="res-rate" id="rate-elixir">+0/s</span>
                     </div>
-                    <div class="res" data-res="dark" title="Dark elixir: the strongest towers">
+                    <div class="res" data-res="dark" title="Ember: the strongest towers">
                         <span class="res-fill" id="fill-dark"></span>
                         <svg class="res-ico" aria-hidden="true"><use href="#i-dark"/></svg>
-                        <span class="sr-only">Dark elixir</span>
+                        <span class="sr-only">Ember</span>
                         <span class="res-val" id="val-dark">0</span>
                         <span class="res-rate" id="rate-dark">+0/s</span>
                     </div>
@@ -142,7 +135,7 @@
                 <button class="btn gold hud-board" id="btnBoardHud" type="button" title="Every player's best (B)"><svg aria-hidden="true"><use href="#i-trophy"/></svg>Scoreboard</button>
                 <div class="wave-card" id="wavePanel">
                     <div class="wave-head"><svg class="hud-ico" aria-hidden="true"><use href="#i-sword"/></svg><span id="waveInfo">Wave 1</span></div>
-                    <div class="wave-timer" id="waveTimer">–</div>
+                    <div class="wave-timer" id="waveTimer">0:00</div>
                     <div class="wave-preview" id="wavePreview" aria-label="Next raid"></div>
                     <div class="wave-actions" id="waveActions">
                         <button class="btn small good" id="btnStartRaid" type="button" title="Call the next raid now (N)">Start now</button>
@@ -150,7 +143,7 @@
                     </div>
                 </div>
                 <div class="goal-card" id="goalCard" hidden></div>
-                <div class="clock-chip" id="dayPanel"><svg class="hud-ico ico-day" aria-hidden="true"><use href="#i-sun"/></svg><svg class="hud-ico ico-night" aria-hidden="true"><use href="#i-moon"/></svg><span id="dayTime">12:00</span><span class="clock-sub" id="dayCount">Day 1</span></div>
+                <div class="clock-chip" id="dayPanel" title="Mines and wells work 25% faster at night"><svg class="hud-ico ico-day" aria-hidden="true"><use href="#i-sun"/></svg><svg class="hud-ico ico-night" aria-hidden="true"><use href="#i-moon"/></svg><span id="dayTime">12:00</span><span class="clock-sub" id="dayCount">Day 1</span></div>
             </div>
 
             <div class="zoom-controls">
@@ -162,7 +155,7 @@
 
             <div class="mode-hint" id="modeHint" hidden role="status"></div>
             <div class="grid-legend" id="gridLegend" hidden aria-hidden="true"><span class="lg open"></span>Open<span class="lg taken"></span>Taken</div>
-            <div class="combo-label" id="comboLabel" aria-hidden="true">COMBO</div>
+            <div class="combo-label" id="comboLabel" aria-hidden="true">Combo</div>
             <div id="alertPanel" class="alert-banner" role="status"></div>
             <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
             <div id="hoverTip" class="hover-tip" aria-hidden="true"></div>
@@ -209,7 +202,7 @@
                 <button class="dock-btn" data-tab="coop" type="button"><svg aria-hidden="true"><use href="#i-people"/></svg><span>Co-op</span></button>
             </nav>
 
-            <div id="pauseVeil" class="pause-veil" hidden><div>PAUSED<small>Press P or close the menu to resume</small></div></div>
+            <div id="pauseVeil" class="pause-veil" hidden><div>Paused<small>Press P or close the menu to resume</small></div></div>
         </div>
 
         <!-- Side panel -->
@@ -293,7 +286,7 @@
                         <div class="gift-row">
                             <button class="btn small gift-btn" data-gift="gold" type="button"><svg aria-hidden="true"><use href="#i-coin"/></svg>10% gold</button>
                             <button class="btn small gift-btn" data-gift="elixir" type="button"><svg aria-hidden="true"><use href="#i-elixir"/></svg>10% elixir</button>
-                            <button class="btn small gift-btn" data-gift="dark" type="button"><svg aria-hidden="true"><use href="#i-dark"/></svg>10% dark</button>
+                            <button class="btn small gift-btn" data-gift="dark" type="button"><svg aria-hidden="true"><use href="#i-dark"/></svg>10% ember</button>
                             <button class="btn small gift-btn" data-gift="gems" type="button"><svg aria-hidden="true"><use href="#i-gem"/></svg>1 gem</button>
                         </div>
                         <button class="btn small danger coop-disconnect" id="btnDisconnect" type="button">Disconnect</button>
@@ -396,7 +389,7 @@
         <!-- Welcome -->
         <div id="welcome" class="welcome">
             <div class="welcome-panel" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-                <canvas id="welcomeArt" class="welcome-art" width="360" height="230" aria-hidden="true"></canvas>
+                <canvas id="welcomeArt" class="welcome-art" width="880" height="400" aria-hidden="true"></canvas>
                 <h1 id="welcomeTitle">Kingdom of Ember</h1>
                 <p class="tagline">Build it. Defend it. Let it run.</p>
                 <ul class="welcome-tips">
@@ -410,17 +403,19 @@
     </div>
 
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
-    <script src="js/data.js?v=20261022h"></script>
-    <script src="js/art-core.js?v=20261022h"></script>
-    <script src="js/art-buildings-a.js?v=20261022h"></script>
-    <script src="js/art-buildings-b.js?v=20261022h"></script>
-    <script src="js/art-world.js?v=20261022h"></script>
-    <script src="js/art-units.js?v=20261227b"></script>
-    <script src="js/game.js?v=20261227b"></script>
-    <script src="js/ui.js?v=20261227b"></script>
-    <script src="js/features.js?v=20261022h"></script>
-    <script src="js/net.js?v=20261022h"></script>
-    <script src="js/scoreboard.js?v=20261022h"></script>
-    <script src="js/boot.js?v=20261022h"></script>
+    <script src="js/data.js?v=20261227e"></script>
+    <script src="js/art-core.js?v=20261227e"></script>
+    <script src="js/art-kit.js?v=20261227e"></script>
+    <script src="js/art-buildings-a.js?v=20261227e"></script>
+    <script src="js/art-buildings-b.js?v=20261227e"></script>
+    <script src="js/art-world.js?v=20261227e"></script>
+    <script src="js/art-raiders.js?v=20261227e"></script>
+    <script src="js/art-units.js?v=20261227e"></script>
+    <script src="js/game.js?v=20261227e"></script>
+    <script src="js/ui.js?v=20261227e"></script>
+    <script src="js/features.js?v=20261227e"></script>
+    <script src="js/net.js?v=20261227e"></script>
+    <script src="js/scoreboard.js?v=20261227e"></script>
+    <script src="js/boot.js?v=20261227e"></script>
 </body>
 </html>

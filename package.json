@@ -1,7 +1,7 @@
 {
   "name": "clash-idle-game",
   "version": "1.0.0",
-  "description": "A 2D Clash of Clans idle game with 3D-looking buildings",
+  "description": "An idle tower-defense game with hand-drawn buildings, all art made in code",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

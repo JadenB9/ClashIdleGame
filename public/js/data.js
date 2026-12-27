@@ -1,5 +1,5 @@
 /* ============================================================
-   Kingdom of Ember — game data
+   Kingdom of Ember: game data
    Config, building definitions, enemies, perks, quests, achievements.
    Everything here is plain data plus small helpers; no DOM, no canvas.
    ============================================================ */
@@ -88,9 +88,9 @@
             clickBonus: (lv) => ({ elixir: 10 + lv * 8 }),
         },
         darkdrill: {
-            name: 'Dark Drill', cat: 'economy', size: 3, maxLevel: 20, unlockLevel: 6, costScale: 1.35, maxCount: 3,
-            baseCost: { gold: 4500, elixir: 1200 }, baseHP: 700, tone: '#6b2cc9',
-            desc: 'Bores for rare dark elixir, the fuel of the strongest defenses.',
+            name: 'Ember Drill', cat: 'economy', size: 3, maxLevel: 20, unlockLevel: 6, costScale: 1.35, maxCount: 3,
+            baseCost: { gold: 4500, elixir: 1200 }, baseHP: 700, tone: '#d9582a',
+            desc: 'Bores for ember, coal that never stops burning. The strongest towers run on it.',
             upgradeCost: (lv) => ({ gold: 5000 * Math.pow(1.7, lv - 1), elixir: 1500 * Math.pow(1.6, lv - 1) }),
             production: (lv) => ({ dark: 0.2 + lv * 0.15 }),
             clickBonus: (lv) => ({ dark: 2 + lv * 1.5 }),
@@ -110,9 +110,9 @@
             provides: (lv) => ({ cap: 1500 * lv + 1500 }),
         },
         builderhut: {
-            name: 'Builder Hut', cat: 'economy', size: 3, maxLevel: 15, unlockLevel: 2, costScale: 1.4,
+            name: 'Workshop', cat: 'economy', size: 3, maxLevel: 15, unlockLevel: 2, costScale: 1.4,
             baseCost: { gold: 1500 }, baseHP: 400, tone: '#a0703c',
-            desc: 'Each hut adds +10% gold production per level.',
+            desc: 'Sharper picks and better carts: +10% gold production per level.',
             upgradeCost: (lv) => ({ gold: 1800 * Math.pow(1.5, lv - 1) }),
             provides: (lv) => ({ goldMult: 0.1 * lv }),
         },
@@ -166,30 +166,30 @@
             defense: (lv) => ({ range: 5, dmg: 10 + lv * 6, cd: 0.9, splash: 0, slow: Math.min(0.65, 0.35 + lv * 0.02) }),
         },
         tesla: {
-            name: 'Hidden Tesla', cat: 'defense', size: 3, maxLevel: 20, unlockLevel: 7,
+            name: 'Storm Coil', cat: 'defense', size: 3, maxLevel: 20, unlockLevel: 7,
             baseCost: { gold: 4200, elixir: 1400 }, baseHP: 600, tone: '#7aa6ff',
-            desc: 'Crackling coil that fires very fast.',
+            desc: 'Copper windings that catch lightning and throw it. Fires very fast.',
             upgradeCost: (lv) => ({ gold: 4500 * Math.pow(1.6, lv - 1), elixir: 1500 * Math.pow(1.55, lv - 1), ...(lv >= 3 ? { dark: 8 * Math.pow(1.45, lv - 3) } : {}) }),
             defense: (lv) => ({ range: 5, dmg: 28 + lv * 16, cd: 0.55, splash: 0 }),
         },
         xbow: {
-            name: 'X-Bow', cat: 'defense', size: 3, maxLevel: 18, unlockLevel: 8,
+            name: 'Ballista', cat: 'defense', size: 3, maxLevel: 18, unlockLevel: 8,
             baseCost: { gold: 6000, elixir: 2000 }, baseHP: 520, tone: '#a67c4a',
-            desc: 'A siege crossbow with enormous range.',
+            desc: 'A siege engine that fires bolts as long as a spear. Enormous range.',
             upgradeCost: (lv) => ({ gold: 6500 * Math.pow(1.6, lv - 1), elixir: 2200 * Math.pow(1.55, lv - 1), ...(lv >= 3 ? { dark: 10 * Math.pow(1.45, lv - 3) } : {}) }),
             defense: (lv) => ({ range: 9, dmg: 22 + lv * 12, cd: 0.35, splash: 0 }),
         },
         inferno: {
-            name: 'Inferno Tower', cat: 'defense', size: 3, maxLevel: 18, unlockLevel: 9,
+            name: 'Ember Beacon', cat: 'defense', size: 3, maxLevel: 18, unlockLevel: 9,
             baseCost: { gold: 8500, elixir: 3000, dark: 50 }, baseHP: 680, tone: '#ff6b35',
-            desc: 'A beam of hellfire with the best damage in the kingdom.',
+            desc: 'Focuses a brazier of ember into one burning beam. The best damage in the kingdom.',
             upgradeCost: (lv) => ({ gold: 9000 * Math.pow(1.65, lv - 1), elixir: 3300 * Math.pow(1.6, lv - 1), dark: 60 * Math.pow(1.5, lv - 1) }),
             defense: (lv) => ({ range: 4.5, dmg: 55 + lv * 30, cd: 0.22, splash: 0 }),
         },
         clancastle: {
-            name: 'Clan Castle', cat: 'defense', size: 4, maxLevel: 18, unlockLevel: 5, maxCount: 1,
+            name: 'Stronghold', cat: 'defense', size: 4, maxLevel: 18, unlockLevel: 5, maxCount: 1,
             baseCost: { gold: 5500, elixir: 1200 }, baseHP: 1600, tone: '#8f95b2',
-            desc: 'A fortress that defends itself and pays a gem every wave for every two levels.',
+            desc: 'A keep that defends itself and pays a gem every wave for every two levels.',
             upgradeCost: (lv) => ({ gold: 6500 * Math.pow(1.6, lv - 1), elixir: 1500 * Math.pow(1.55, lv - 1) }),
             provides: (lv) => ({ waveGems: Math.ceil(lv / 2) }),
             defense: (lv) => ({ range: 4, dmg: 30 + lv * 15, cd: 1.5, splash: 0.8 }),
@@ -204,7 +204,7 @@
         wall: {
             name: 'Wall', cat: 'defense', size: 1, maxLevel: 20, unlockLevel: 2,
             baseCost: { gold: 60 }, baseHP: 1800, tone: '#8a8a94', drag: true,
-            tierFracs: [0.1, 0.2, 0.35, 0.55, 0.8],      // six looks: wood, stone, iron, obsidian, gilded, ember
+            tierFracs: [0.1, 0.2, 0.35, 0.55, 0.8],      // six looks: stakes, dry stone, timber-laced stone, slate and copper, basalt and brass, ember
             desc: 'A one-tile rampart. Raiders must chew through it or walk around. Drag to build a line, or use the row tool (E) to pick, move or delete whole rows.',
             upgradeCost: (lv) => ({ gold: 80 * Math.pow(1.5, lv - 1) }),
             upgradeAlt: (lv) => ({ elixir: 40 * Math.pow(1.5, lv - 1) }),   // walls can be paid in gold or in elixir
@@ -245,7 +245,7 @@
 
     // ---------- ENEMIES ----------
     // Distances here are in "building widths" (the old 1x1 tile); the game multiplies them by tileDiv.
-    // reach: a ranged attacker hits from this far. splash: area of its blow. bomb: a Wall Breaker's blast radius.
+    // reach: a ranged attacker hits from this far. splash: area of its blow. bomb: a Sapper's blast radius.
     // jump: hops over walls. summons: spawns minions as it walks. walls: goes for the nearest wall first.
     const ENEMY = {
         goblin:   { name: 'Goblin',   hp: 40,   dmg: 8,  spd: 1.4, gold: 18,  xp: 3,  size: 9,  prefers: 'economy' },
@@ -254,15 +254,15 @@
         wolf:     { name: 'Dire Wolf',hp: 55,   dmg: 12, spd: 2.2, gold: 24,  xp: 4,  size: 10, prefers: 'any' },
         orc:      { name: 'Orc',      hp: 110,  dmg: 16, spd: 1.1, gold: 40,  xp: 6,  size: 12, prefers: 'any' },
         skeleton: { name: 'Skeleton', hp: 80,   dmg: 14, spd: 1.2, gold: 34,  xp: 6,  size: 10, prefers: 'defense', reach: 3 },
-        wallbreaker: { name: 'Wall Breaker', hp: 38, dmg: 380, spd: 1.8, gold: 28, xp: 6, size: 9, prefers: 'wall', bomb: 1.3 },
+        wallbreaker: { name: 'Sapper', hp: 38, dmg: 380, spd: 1.8, gold: 28, xp: 6, size: 9, prefers: 'wall', bomb: 1.3 },
         troll:    { name: 'Troll',    hp: 280,  dmg: 32, spd: 0.8, gold: 85,  xp: 12, size: 15, prefers: 'defense' },
         giant:    { name: 'Giant',    hp: 750,  dmg: 38, spd: 0.62, gold: 150, xp: 20, size: 19, prefers: 'defense' },
-        hogrider: { name: 'Hog Rider',hp: 300,  dmg: 34, spd: 2.3, gold: 120, xp: 16, size: 15, prefers: 'defense', jump: true },
+        hogrider: { name: 'Elk Rider',hp: 300,  dmg: 34, spd: 2.3, gold: 120, xp: 16, size: 15, prefers: 'defense', jump: true },
         wizard:   { name: 'Wizard',   hp: 80,   dmg: 38, spd: 1.0, gold: 70,  xp: 10, size: 11, prefers: 'defense', reach: 4, splash: 0.9 },
         ogre:     { name: 'Ogre',     hp: 620,  dmg: 55, spd: 0.6, gold: 180, xp: 24, size: 18, prefers: 'defense' },
         witch:    { name: 'Witch',    hp: 190,  dmg: 14, spd: 0.9, gold: 140, xp: 20, size: 12, prefers: 'defense', reach: 3.2, summons: 'minion' },
         minion:   { name: 'Bone Minion', hp: 30, dmg: 9, spd: 1.7, gold: 3,   xp: 0.4, size: 8, prefers: 'any', summoned: true },
-        pekka:    { name: 'P.E.K.K.A',hp: 3200, dmg: 170, spd: 0.55, gold: 500, xp: 70, size: 23, prefers: 'defense' },
+        pekka:    { name: 'Ironclad', hp: 3200, dmg: 170, spd: 0.55, gold: 500, xp: 70, size: 23, prefers: 'defense' },
         golem:    { name: 'Stone Golem', hp: 6000, dmg: 100, spd: 0.45, gold: 900, xp: 120, size: 26, prefers: 'core', boss: true },
         bat:      { name: 'Bat',      hp: 30,   dmg: 6,  spd: 2.0, gold: 25,  xp: 5,  size: 8,  flying: true, prefers: 'economy' },
         balloon:  { name: 'Balloon',  hp: 520,  dmg: 70, spd: 0.85, gold: 150, xp: 18, size: 17, flying: true, prefers: 'defense', splash: 0.7 },
@@ -304,7 +304,7 @@
     const BOONS = [
         { id: 'steel',   name: 'Sharpened Steel', desc: 'Towers hit 12% harder.',                 ico: 'sword',  max: 6 },
         { id: 'rush',    name: 'Gold Rush',       desc: '+15% gold production.',                  ico: 'coin',   max: 6 },
-        { id: 'brew',    name: 'Elixir Brew',     desc: '+15% elixir and dark elixir.',           ico: 'elixir', max: 6 },
+        { id: 'brew',    name: 'Elixir Brew',     desc: '+15% elixir and ember.',                 ico: 'elixir', max: 6 },
         { id: 'masonry', name: 'Strong Walls',    desc: 'Every building gets +20% health.',       ico: 'shield', max: 5 },
         { id: 'haste',   name: 'Quick Hands',     desc: 'Towers fire 10% faster.',                ico: 'bolt',   max: 5 },
         { id: 'loot',    name: 'Plunder',         desc: 'Raiders drop 25% more gold.',            ico: 'sack',   max: 5 },
@@ -318,7 +318,7 @@
 
     // ---------- ASCENSION PERKS ----------
     const PERKS = {
-        treasury: { name: 'Royal Treasury', desc: '+10% gold, elixir and dark production per rank', max: 20, ico: 'coin' },
+        treasury: { name: 'Royal Treasury', desc: '+10% gold, elixir and ember production per rank', max: 20, ico: 'coin' },
         steel:    { name: 'Forged Steel',   desc: '+8% tower damage per rank',                      max: 20, ico: 'sword' },
         study:    { name: 'Quick Study',    desc: '+10% XP per rank',                               max: 10, ico: 'star' },
         headstart:{ name: 'Head Start',     desc: 'Begin each reign with +500 gold per rank',       max: 10, ico: 'flag' },
@@ -334,7 +334,7 @@
         { id: 'upgrades', stat: 'upgrades',   text: (n) => `Upgrade buildings ${n} times`, base: 4,  per: 1,  min: 4 },
         { id: 'waves',    stat: 'wavesCleared', text: (n) => `Clear ${n} waves`,           base: 2,  per: 0.4, min: 2 },
         { id: 'gold',     stat: 'goldEarned', text: (n) => `Earn ${n} gold`,               base: 2000, per: 900, min: 1500, big: true },
-        { id: 'goblins',  stat: 'goblins',    text: (n) => `Catch ${n} Treasure Goblin${n > 1 ? 's' : ''}`, base: 1, per: 0.1, min: 1 },
+        { id: 'goblins',  stat: 'goblins',    text: (n) => `Catch ${n} Thieving Goblin${n > 1 ? 's' : ''}`, base: 1, per: 0.1, min: 1 },
     ];
 
     // ---------- ACHIEVEMENTS ----------
@@ -351,10 +351,10 @@
         { id: 'level_5',      name: 'Rising Chief',      desc: 'Reach level 5',                  check: (g) => g.player.level >= 5 },
         { id: 'level_10',     name: 'Veteran Lord',      desc: 'Reach level 10',                 check: (g) => g.player.level >= 10 },
         { id: 'gold_rich',    name: 'Gilded',            desc: 'Amass 100,000 gold',             check: (g) => g.res.gold >= 100000 },
-        { id: 'darkelixir',   name: 'Touched by Shadow', desc: 'Collect your first dark elixir', check: (g) => g.res.dark >= 1 },
+        { id: 'darkelixir',   name: 'Slow Burn',         desc: 'Collect your first ember',       check: (g) => g.res.dark >= 1 },
         { id: 'combo_10',     name: 'Click Frenzy',      desc: 'Reach a 10x click combo',        check: (g) => g.stats.maxCombo >= 10 },
-        { id: 'spellcaster',  name: 'Lightning Mage',    desc: 'Cast your first spell',          check: (g) => g.stats.spells >= 1 },
-        { id: 'goblin_1',     name: 'Sticky Fingers',    desc: 'Catch a Treasure Goblin',        check: (g) => g.stats.goblins >= 1 },
+        { id: 'spellcaster',  name: 'Storm Caller',      desc: 'Cast your first spell',          check: (g) => g.stats.spells >= 1 },
+        { id: 'goblin_1',     name: 'Sticky Fingers',    desc: 'Catch a Thieving Goblin',        check: (g) => g.stats.goblins >= 1 },
         { id: 'boss_1',       name: 'Giant Killer',      desc: 'Topple a Stone Golem',           check: (g) => g.stats.bosses >= 1 },
         { id: 'ascend_1',     name: 'Reborn',            desc: 'Ascend for the first time',      check: (g) => g.ascensions >= 1 },
         { id: 'beauty',       name: 'Garden Kingdom',    desc: 'Place 8 decorations',            check: (g) => g.decorCount() >= 8 },
@@ -409,8 +409,8 @@
     };
     // Scale brightness: f < 1 darkens, f > 1 lightens (toward white)
     const shade = (c, f) => (f <= 1 ? mixColor(c, '#000000', 1 - f) : mixColor(c, '#ffffff', f - 1));
-    const resSymbol = (k) => ({ gold: 'Gold', elixir: 'Elixir', dark: 'Dark', gems: 'Gems' })[k] || k;
-    const resColor = (k) => ({ gold: '#ffc857', elixir: '#e3a8ff', dark: '#a06bff', gems: '#5cd8ff' })[k] || '#fff';
+    const resSymbol = (k) => ({ gold: 'Gold', elixir: 'Elixir', dark: 'Ember', gems: 'Gems' })[k] || k;
+    const resColor = (k) => ({ gold: '#ffc857', elixir: '#7fd9a0', dark: '#ff9358', gems: '#86cfe0' })[k] || '#fff';
 
     // Visual tier of a building (1-4), used by the sprite painters
     // The levels at which a building steps up to look 2, 3 and 4. They come early, so every few upgrades visibly change the building.
