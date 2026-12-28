@@ -22,12 +22,12 @@ jobs:
     name: Sync public/ into j4den/frontend/public/clashidle
     steps:
       - name: Checkout ClashIdleGame
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: src
 
       - name: Checkout j4den (using PAT)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: JadenB9/j4den
           ref: main
