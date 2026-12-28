@@ -759,6 +759,7 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 7px; margin-right: 3p
 .modal-panel.wide { width: min(760px, 100%); }
 .board-me { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 8px; font-weight: 700; }
 .board-me span { margin-right: auto; }
+.board-me .btn { font-weight: 400; }
 .board-name { flex: 1 1 160px; min-width: 0; padding: 8px 10px; border-radius: 4px; border: 2px solid var(--edge); background: var(--panel-2, rgba(0,0,0,0.25)); color: inherit; font: 700 15px var(--font-body, inherit); }
 .board-sorts { margin: 6px 0 8px; flex-wrap: wrap; }
 .board-scroll { overflow-x: auto; max-height: 52dvh; overflow-y: auto; border-radius: 5px; border: 2px solid var(--edge); }
@@ -781,6 +782,10 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 7px; margin-right: 3p
 .grid-legend .lg.open { background: rgba(60,215,110,0.75); }
 .grid-legend .lg.taken { background: rgba(232,64,40,0.85); }
 @media (max-width: 880px) { .grid-legend { bottom: 190px; } }
+@media (max-width: 560px) {
+    .grid-legend { bottom: 126px; }
+    #app.has-sel .grid-legend { display: none; }
+}
 .grp-shapes { flex-wrap: nowrap; }
 #actWallView.on, #btnGrid.on, #grpWalls.on { background: var(--gold-btn); color: var(--gold-ink); }
 
