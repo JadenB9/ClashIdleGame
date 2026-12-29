@@ -12,6 +12,7 @@
     const { rand, randi, clamp, fmt, safeNum, compact, alive, tierOf, tierCount, resColor } = U;
     const S = CFG.tileDiv;                  // tiles per old building tile (3): ranges, speeds and radii in data.js are written in the old unit
     const A = K.art;
+    K.fingers = !!window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     const TAU = Math.PI * 2;
 
     // ---------- AUDIO (procedural WebAudio) ----------
@@ -19,7 +20,7 @@
         constructor() { this.ctx = null; this.enabled = true; this.muted = false; this.gain = null; this._last = {}; }
         ensure() {
             if (!this.enabled) return;
-            if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
+            if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); return; }
             try {
                 const Ctor = window.AudioContext || window['webkitAudioContext'];
                 this.ctx = new Ctor();
@@ -2126,7 +2127,7 @@
             if (on) {
                 this.deselect();
                 if (seed) this.group = [seed];
-                this.toast('Row tool: click a row or column to pick all of it, then Move or Delete.', 'warn');
+                if (!K.fingers) this.toast('Row tool: click a row or column to pick all of it, then Move or Delete.', 'warn');
             }
             this.updateGroupBar(); this.updateCanvasCursor();
         }

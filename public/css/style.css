@@ -792,3 +792,86 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 7px; margin-right: 3p
 
 .hud-board { width: 100%; justify-content: center; padding: 7px 10px; font-size: 15px; }
 .hud-board svg { width: 18px; height: 18px; margin-right: 6px; vertical-align: -4px; }
+
+/* ---------- fingers ---------- */
+.by-finger { display: none; }
+@media (hover: none) and (pointer: coarse) {
+    .by-mouse { display: none; }
+    .by-finger { display: inline; }
+    .btn, .btn.small, .chip-btn, .seg-btn, .icon-btn, .board-name { min-height: 44px; }
+    .chip-btn, .seg-btn, .icon-btn { min-width: 44px; }
+    .btn.small, .chip-btn { min-width: 44px; }
+    .round-btn, .round-btn.small { width: 44px; height: 44px; }
+    .round-btn.big { width: 52px; height: 52px; }
+    :root a.j4-corner.j4-corner { box-sizing: border-box; min-width: 44px; min-height: 44px; }
+    .goal-top button { min-width: 44px; min-height: 44px; margin: -14px -10px -14px 0; padding: 0 10px; text-align: right; }
+    .board-name { font-size: 16px; }
+    .chip-btn, .goal-top button, .ab-name, .res-rate, .player-xp, .sel-hp em, .sel-stat label, .build-blurb, .quest-list em, .pv b, .board td.nm small, .board td.nm em { font-size: 12px; }
+    .modal-panel, .board-scroll, .welcome-panel { overscroll-behavior: contain; }
+
+    /* beside the notch and above the home bar; the map itself goes to the edges */
+    .hud-left, #topBar, .grid-legend { margin-left: env(safe-area-inset-left); }
+    #topBar, .zoom-controls, .abilities { margin-right: env(safe-area-inset-right); }
+    #topBar, .hud-left, .zoom-controls { margin-top: env(safe-area-inset-top); }
+    .dock, .abilities, .sel-card, .group-bar, .grid-legend { margin-bottom: env(safe-area-inset-bottom); }
+    #app.drawer-open #stage > * { margin-bottom: 0; }
+    .drawer-body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .modal, .welcome, .confirm-dialog { padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+
+    /* while something is placed, moved or picked, only what belongs to that */
+    #app:has(#actCancel:not([hidden])) .ability:not(#actCancel, #actWallView) { display: none; }
+    #app:has(#actCancel:not([hidden])) .ability { flex-direction: row; gap: 7px; width: auto; height: 44px; padding: 0 14px; }
+    #app:has(#actCancel:not([hidden])) .ab-name { display: block; font-size: 14px; }
+    #app:has(#groupBar:not([hidden])) :is(.dock, .abilities, .hud-left, .zoom-controls, .grid-legend) { display: none; }
+    .group-bar { bottom: 8px; gap: 8px; padding: 8px; width: max-content; max-width: calc(100% - 12px); }
+    .group-bar .btn { padding: 5px 10px; }
+    #grpDone { order: 1; }
+    #grpMove, #grpDelete { order: 2; }
+    .mode-hint { width: max-content; }
+}
+@media (hover: none) and (pointer: coarse) and (max-width: 560px) {
+    .round-btn.big { width: 48px; height: 48px; }
+    #app:has(#groupBar:not([hidden])) .mode-hint { top: 116px; bottom: auto; }
+    #app:has(#groupBar:not([hidden])) .toasts { top: 170px; bottom: auto; width: 94%; }
+}
+/* the smallest: seven abilities side by side, and a panel or a card gets the room it needs */
+@media (hover: none) and (pointer: coarse) and (max-width: 374px) {
+    .abilities { left: 3px; right: 3px; gap: 1px; }
+    .ability { flex: none; }
+    .goal-dots { display: none; }
+}
+@media (hover: none) and (pointer: coarse) and (max-width: 560px) and (max-height: 600px) {
+    #app:is(.drawer-open, .has-sel) :is(.hud-left, #btnSpeed, #actAutoCollect) { display: none; }
+    #app:has(#actCancel:not([hidden])) .hud-left { display: none; }
+    #app.drawer-open:not(:has(#actCancel:not([hidden]))) .abilities { display: none; }
+}
+
+/* a phone turned sideways: panels open on the right, the left column fits above the dock */
+@media (hover: none) and (pointer: coarse) and (min-width: 561px) and (max-height: 500px) {
+    #app.drawer-open #stage { right: calc(330px + env(safe-area-inset-right)); bottom: 0; }
+    .drawer { top: 0; bottom: 0; left: auto; width: calc(330px + env(safe-area-inset-right)); height: auto; padding-right: env(safe-area-inset-right); border-top: 0; border-left: 2px solid var(--edge); transform: translateX(105%); }
+    .drawer-head { padding: 6px 14px; }
+    #app.drawer-open :is(.player, #btnSpeed, #actAutoCollect, .hud-left, .zoom-controls) { display: none; }
+    #app.drawer-open:not(:has(#actCancel:not([hidden]))) .abilities { display: none; }
+    #app.drawer-open .resources { margin: 0; }
+    #app.drawer-open .top-actions { margin: 0 0 0 auto; }
+    .dock { margin-left: env(safe-area-inset-left); }
+    .hud-left { top: 78px; gap: 6px; width: 178px; }
+    .hud-board { position: absolute; left: 68px; top: -68px; width: 44px; padding: 0; font-size: 0; }
+    .hud-board svg { margin: 0; width: 22px; height: 22px; }
+    .wave-card { padding: 4px 8px 6px; }
+    .grid-legend { left: 200px; bottom: 74px; }
+    .wave-preview { display: none; }
+    .goal-card { padding: 5px 10px 7px; }
+    .resources { margin-left: 62px; }
+    .sel-card { left: auto; right: 12px; bottom: 12px; width: min(470px, calc(100% - 210px)); margin-right: env(safe-area-inset-right); transform: none; animation: none; }
+    #app.has-sel :is(.zoom-controls, .abilities) { display: none; }
+    #app.has-sel .toasts { top: 70px; }
+    .modal-panel { max-height: 100%; }
+    .welcome-art { display: none; }
+    .welcome-panel { width: min(560px, 100%); padding-block: 4px; }
+    .welcome-panel h1 { font-size: 34px; }
+    .tagline { margin: 4px 0 8px; }
+    .welcome-tips { margin-bottom: 12px; }
+    .welcome-tips li { padding: 6px 2px; }
+}

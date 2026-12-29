@@ -99,7 +99,7 @@
                 <div class="subtitle">Every player's best. Public: anyone can see it.</div>
                 <div class="board-me">${b.on
                     ? `<span>Playing as <b>${esc(this.player.name)}</b></span><button class="btn small" id="boardRename" type="button">Change name</button><button class="btn small danger" id="boardLeave" type="button">Remove me</button>`
-                    : `<input id="boardName" class="board-name" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Your name" value="${named ? esc(this.player.name) : ''}" aria-label="Your name for the scoreboard"><button class="btn good small" id="boardJoin" type="button">Join the board</button>`}
+                    : `<input id="boardName" class="board-name" type="text" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Your name" value="${named ? esc(this.player.name) : ''}" aria-label="Your name for the scoreboard"><button class="btn good small" id="boardJoin" type="button">Join the board</button>`}
                 </div>
                 <div class="seg board-sorts" role="group" aria-label="Sort by" id="boardSorts">${SORTS.map(([k, l]) => `<button class="seg-btn" type="button" data-sort="${k}" aria-pressed="${k === sort}">${l}</button>`).join('')}</div>
                 <div id="boardList" class="board-list"><p class="hint">Loading…</p></div>

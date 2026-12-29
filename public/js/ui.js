@@ -15,6 +15,8 @@
 
     const $ = (id) => document.getElementById(id);
     const ico = (n, cls = '') => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+    // On a phone there is no Esc key and nothing to click with
+    const words = (s) => !K.fingers ? s : String(s).replace(/(Tap where .*?)Esc cancels/, '$1Done cancels').replace('Esc stops', 'Done stops').replace('Esc cancels', 'The red X cancels').replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap');
     const RES_ICON = { gold: 'coin', elixir: 'elixir', dark: 'dark', gems: 'gem' };
     const PANEL_TITLES = { build: 'Build', upgrade: 'Upgrades', kingdom: 'Kingdom', coop: 'Co-op', menu: 'Menu' };
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -99,7 +101,7 @@
             click('actFreeze', () => this.castFreeze());
             click('actRepair', () => this.openRepair());
             click('btnRest', () => this.toggleRest());
-            click('btnSelect', () => this.toggleSelect());
+            click('btnSelect', () => { this.toggleSelect(); if (this.selectMode && this.isNarrow()) this.closePanel(); });
             click('actWallView', () => this.toggleWallView());
             click('btnGrid', () => this.toggleGrid());
             click('btnBoardHud', () => this.openBoard());
@@ -795,7 +797,7 @@
             el.className = 'toast ' + type;
             const icon = type === 'success' ? 'check' : (type === 'error' ? 'skull' : (type === 'warn' ? 'warn' : (type === 'tip' ? 'help' : 'info')));
             el.innerHTML = `${ico(icon)}<span></span>`;
-            el.lastChild.textContent = msg;
+            el.lastChild.textContent = words(msg);
             c.appendChild(el);
             while (c.children.length > 3) c.firstElementChild.remove();
             setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, type === 'tip' ? 6500 : 2600);
@@ -896,7 +898,7 @@
             else if (this.moveMode) text = `Drop the ${BLD[this.moveMode.type].name} on an empty tile to move it, or on another building to swap places. Esc cancels.`;
             else if (this.spellMode) text = 'Tap the map to call down lightning. Esc cancels.';
             h.hidden = !text;
-            if (text) setText(h, text);
+            if (text) setText(h, words(text));
         }
 
         // ---------- how to play ----------
@@ -905,13 +907,13 @@
             const host = $('menuHelp'); if (!host) return;
             const row = (icon, title, body) => `<div class="help-row">${ico(icon)}<div><b>${title}</b><span>${body}</span></div></div>`;
             setHtml(host, `
-                ${row('sack', 'Collect', 'Mines and wells fill a coin bubble every few seconds. Tap it for a bonus. Tap several quickly for a combo. The <b>Collect</b> button (or Space) grabs every ready bubble.')}
+                ${row('sack', 'Collect', 'Mines and wells fill a coin bubble every few seconds. Tap it for a bonus. Tap several quickly for a combo. The <b>Collect</b> button' + (K.fingers ? '' : ' (or Space)') + ' grabs every ready bubble.')}
                 ${row('up', 'Upgrade', 'Tap a building to select it, then press <b>Upgrade</b>. <b>Upgrade weakest</b> (Upgrade tab) spends on the most damaged buildings first, since an upgrade heals fully, and skips anything pricey; the <b>Weakest</b> auto-upgrade mode does it for you. Or tap the green arrow floating over anything you can afford. The Upgrade tab does many at once.')}
                 ${row('hammer', 'Build', 'Open <b>Build</b>, pick a card, tap the grass. Buildings are 3x3 tiles, the Town Hall 4x4, walls 1x1, and they can touch. Walls and decorations can be painted by dragging. The <b>Town Hall</b> level limits how many of each you can have and how high they upgrade.')}
-                ${row('move', 'Row tool', 'Press <b>E</b> (or <b>Rows…</b> on a selected wall). Drag along a row or column to pick everything on it (Shift drags a box, Ctrl/Cmd or the Add button adds to what you have). Then drag any picked building to move the whole group, press <b>Move</b> and tap a spot, or press <b>Delete</b>. Arrow keys nudge by one tile.')}
+                ${row('move', 'Row tool', K.fingers ? 'Open <b>Build</b> and tap <b>Row tool</b> (or <b>Rows…</b> on a selected wall). Tap a row to pick everything on it; with <b>Add</b> on, the next one is added. Then drag any picked building to move the whole group, tap <b>Move</b> and then a spot, or tap <b>Delete</b>.' : 'Press <b>E</b> (or <b>Rows…</b> on a selected wall). Drag along a row or column to pick everything on it (Shift drags a box, Ctrl/Cmd or the Add button adds to what you have). Then drag any picked building to move the whole group, press <b>Move</b> and tap a spot, or press <b>Delete</b>. Arrow keys nudge by one tile.')}
                 ${row('move', 'Move and swap', 'Select a building, then drag it. Drop it on empty grass to move it, or on another building to swap places.')}
                 ${row('sword', 'Defend', 'Raiders arrive when the raid timer (top left) runs out. Press <b>Start now</b> to call them early, or hit <b>Rest</b> to hold raids back while you build: nothing attacks, but your collectors only run at half speed until you call the next raid. Red arrows show which side they come from. Towers fire on their own. Cannons and mortars only hit ground raiders, Air Defense only hits flyers. Walls slow ground raiders.')}
-                ${row('heart', 'Repair', 'Damaged buildings smoke and burn. <b>Repair</b> (K) fixes everything for a few gems, or you can feed gold into the <b>repair fund</b>: the moment it covers the damage, everything is mended. Upgrading a building also heals it fully, and buildings slowly mend themselves a few seconds after the last hit.')}
+                ${row('heart', 'Repair', 'Damaged buildings smoke and burn. <b>Repair</b>' + (K.fingers ? '' : ' (K)') + ' fixes everything for a few gems, or you can feed gold into the <b>repair fund</b>: the moment it covers the damage, everything is mended. Upgrading a building also heals it fully, and buildings slowly mend themselves a few seconds after the last hit.')}
                 ${row('star', 'Boons', 'After every raid you pick one of three rewards. They stack and last until you ascend.')}
                 ${row('gem', 'Gems', `Spend them on <b>Boost</b> (double income, ${CFG.boostCost} gems), <b>Lightning</b> (1) and <b>Freeze</b> (${CFG.freezeCost}). Earn them from waves, quests and goblins.`)}
                 ${row('crown', 'Ascend', `From wave ${CFG.ascendMinWave}, Ascend in the Kingdom tab: the kingdom restarts and you keep crowns that buy permanent perks.`)}`);
