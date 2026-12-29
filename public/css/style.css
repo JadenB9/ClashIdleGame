@@ -174,6 +174,7 @@ svg { display: block; }
 .seg-btn[aria-pressed="true"] { color: #fff; background: var(--btn); }
 
 .hint { font-size: 13px; line-height: 1.45; color: var(--text-dim); margin: 8px 2px; font-weight: 600; }
+.hint a { color: inherit; }
 .warn-text { color: var(--warn-text); font-weight: 800; }
 
 /* ---------- top bar ---------- */
