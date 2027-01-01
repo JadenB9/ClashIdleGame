@@ -26,12 +26,16 @@ Total time from `git push` → live on `j4den.com/clashidle`: about 60–90 seco
 
 The mirror workflow needs write access to the `JadenB9/j4den` repo. Do this once:
 
-1. **Create a Personal Access Token (classic):**
-   - https://github.com/settings/tokens → **Generate new token (classic)**
+1. **Create a fine-grained Personal Access Token:**
+   - https://github.com/settings/personal-access-tokens → **Generate new token**
    - Name: `clashidle-to-j4den-sync`
-   - Expiration: No expiration (or 1 year, your call)
-   - Scope: check **`repo`** (full control of private repositories)
+   - Expiration: 1 year at most, and a reminder to make a new one before then
+   - Repository access: **Only select repositories** → `JadenB9/j4den`
+   - Permissions: **Contents: Read and write**, nothing else
    - Generate, copy the token.
+
+   A classic token with the `repo` scope also works, but it opens every repository of the
+   account to whoever gets hold of it.
 
 2. **Add it as a secret in the ClashIdleGame repo:**
    - https://github.com/JadenB9/ClashIdleGame/settings/secrets/actions
@@ -53,7 +57,7 @@ Because j4den.com/clashidle is a sub-path of an existing Cloudflare Pages projec
 
 You can always manually sync:
 ```bash
-cd ~/Library/Mobile\ Documents/com~apple~CloudDocs/Projects/j4den
+cd j4den          # next to ClashIdleGame
 rsync -a --delete --exclude gallery.html ../ClashIdleGame/public/ frontend/public/clashidle/
 git add frontend/public/clashidle && git commit -m "clashidle: manual sync" && git push
 ```

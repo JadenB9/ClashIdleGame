@@ -27,7 +27,7 @@ Play it at [j4den.com/clashidle](https://j4den.com/clashidle).
   cheapest" and "upgrade all you can", and an optional auto-upgrade
   (economy, defense or everything).
 - **Reset and Ascension.** Menu → Reset everything wipes the save (two
-  confirmations). Survive 15 waves and **Ascend** for crowns instead: the
+  confirmations). Reach wave 18 and **Ascend** for crowns instead: the
   kingdom restarts and crowns buy permanent perks (production, tower
   damage, XP, starting gold). Gems, crowns, perks and achievements stay.
 - **More to build.** 18 original structures plus the Frost Spire (slows
@@ -71,7 +71,7 @@ Play it at [j4den.com/clashidle](https://j4den.com/clashidle).
   last for the reign.
 - **Things to do.** Three rotating quests for gems, achievements, a Thieving
   Goblin that runs across the map (click it), War Cry, Lightning, Freeze,
-  gem Boost, 1x/2x/3x game speed, and a Relaxed / Normal / Hard setting.
+  gem Boost, 1x/2x/3x/5x game speed, and a Relaxed / Normal / Hard setting.
 - **Alive map.** Rain comes and goes, birds cross the sky, hurt buildings
   smoke and then burn, and maxed buildings shine. Stepping
   up to a new look fires a light pillar, shock rings and a flash, and the
@@ -81,9 +81,13 @@ Play it at [j4den.com/clashidle](https://j4den.com/clashidle).
 - **Saves.** `localStorage`, versioned (v8) with a backup slot, corrupt-save
   recovery and export / import. The tab pauses when hidden; time away
   pays half rate for up to 4 hours. Old saves are upscaled onto the finer grid when they load.
+  Open in two tabs, the one you play keeps the save and the other loads the
+  newer kingdom when you come back to it. `?reset=1` on the address starts over
+  when a save keeps the game from opening; it asks first.
 - **Themes.** Light and dark follow the site's `localStorage.theme`. Number
   format, sound, level tags and upgrade arrows are in Menu.
-- **Co-op over PeerJS** with a relay status, partner minimap and gifts.
+- **Co-op over PeerJS** with a relay status, partner minimap and gifts. The
+  library and the relay are only contacted once the Co-op panel is opened.
 - **Phones.** Pinch to zoom, one-finger pan, panels become a bottom sheet.
 
 Keyboard: Space collect, U upgrade, P pause, X speed, V camera, W War Cry,
@@ -107,7 +111,8 @@ every tier: `/gallery.html?only=cannon,wizard&tiers=1,4&z=2`. Add
 Every push to `master` mirrors `public/` into my
 [j4den](https://github.com/JadenB9/j4den) site repo via GitHub Actions, which
 Cloudflare Pages publishes at `j4den.com/clashidle`. Details in
-[DEPLOY.md](DEPLOY.md).
+[DEPLOY.md](DEPLOY.md). Tests of the published copy are in the site repo:
+`frontend/test/clashidle.test.mjs`.
 
 ## Layout
 
