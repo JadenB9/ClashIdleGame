@@ -136,6 +136,7 @@
         bindCoopUI() {
             const copyBtn = document.getElementById('btnCopyCode');
             if (copyBtn) copyBtn.addEventListener('click', () => {
+                if (!this.coop.code) { this.audio.error(); return; }      // not there yet, or offline: the line below says which
                 navigator.clipboard.writeText(this.coop.code).then(() => {
                     this.toast('Code copied!', 'success');
                     this.audio.click();
