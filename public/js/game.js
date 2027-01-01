@@ -13,6 +13,7 @@
     const S = CFG.tileDiv;                  // tiles per old building tile (3): ranges, speeds and radii in data.js are written in the old unit
     const A = K.art;
     K.fingers = !!window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const CALM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     const TAU = Math.PI * 2;
 
     // ---------- AUDIO (procedural WebAudio) ----------
@@ -162,10 +163,12 @@
         }
 
         init() {
+            // ?reset=1 starts over when a save keeps the game from opening. Anybody can send such a link, so it asks first.
             try {
-                if (window.location.search.indexOf('reset=1') >= 0) {
-                    for (const k of ['', '.bak', '.corrupt']) localStorage.removeItem(CFG.saveKey + k);
+                if (new URLSearchParams(window.location.search).get('reset') === '1') {
                     window.history.replaceState({}, '', window.location.pathname);
+                    const keys = ['', '.bak', '.corrupt'].map(k => CFG.saveKey + k).filter(k => localStorage.getItem(k) !== null);
+                    if (keys.length && window.confirm('This link erases the kingdom saved in this browser and starts a new one. This cannot be undone. Erase it?')) keys.forEach(k => localStorage.removeItem(k));
                 }
             } catch (e) { /* ignore */ }
 
@@ -190,6 +193,7 @@
             this._started = true;
             requestAnimationFrame((t) => this.loop(t));
             setInterval(() => this.save(), CFG.autoSaveMs);
+            this.watchOtherTabs();
             window.addEventListener('pagehide', () => {
                 this.save();
                 if (this.coop.connected) this.disconnectCoop();
@@ -199,9 +203,10 @@
 
             const welcome = document.getElementById('welcome');
             const start = document.getElementById('welcomeStart');
-            start.addEventListener('click', () => { welcome.classList.add('hidden'); this.audio.ensure(); this.audio.click(); this.welcomeOpen = false; this.paused = false; this.lastTime = performance.now(); this.syncToggles(); });
+            start.addEventListener('click', () => { welcome.classList.add('hidden'); this.syncDialogs(); this.audio.ensure(); this.audio.click(); this.welcomeOpen = false; this.paused = false; this.lastTime = performance.now(); this.syncToggles(); });
             if (this.hadSave) welcome.classList.add('hidden');
             else { start.focus({ preventScroll: true }); this.welcomeOpen = true; this.paused = true; }
+            this.syncDialogs();
             this.updateUI();
             this.refreshSelection();
         }
@@ -1931,7 +1936,8 @@
             const night = this.nightAmount();
 
             g.save();
-            const sh = this.shake > 0 ? this.shake : 0;
+            const calm = CALM && CALM.matches;            // less motion asked for: no shaking, no full-screen flash
+            const sh = this.shake > 0 && !calm ? this.shake : 0;
             g.translate(this.cam.x + (sh ? rand(-sh, sh) : 0), this.cam.y + (sh ? rand(-sh, sh) : 0));
             g.scale(this.cam.zoom, this.cam.zoom);
             const vx0 = -this.cam.x / this.cam.zoom - 20, vy0 = -this.cam.y / this.cam.zoom - 20;
@@ -2010,7 +2016,7 @@
             g.fillStyle = this._vig; g.fillRect(0, 0, this.vw, this.vh);
             this.drawRaidSides(g);
             this.drawWeather(g);
-            if (this.flash > 0) { g.fillStyle = `rgba(${this.flashTint || '255,255,255'},${this.flash})`; g.fillRect(0, 0, this.vw, this.vh); }
+            if (this.flash > 0 && !calm) { g.fillStyle = `rgba(${this.flashTint || '255,255,255'},${this.flash})`; g.fillRect(0, 0, this.vw, this.vh); }
         }
 
         drawDayTint(g, night) {

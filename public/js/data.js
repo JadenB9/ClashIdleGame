@@ -395,6 +395,7 @@
         const m = Math.round(sec / 60);
         if (m < 1) return `${Math.round(sec)}s`;
         if (m < 60) return `${m}m`;
+        if (m >= 2880) return `${Math.floor(m / 1440)} days`;
         return `${Math.floor(m / 60)}h ${m % 60}m`;
     };
     const fmtTime = (sec) => {

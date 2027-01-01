@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="darkreader-lock">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <!-- Scripts: the game's own files, PeerJS from unpkg (SRI below), Cloudflare's analytics beacon,
+    <!-- Scripts: the game's own files, PeerJS from unpkg when Co-op is opened (js/net.js, with its hash), Cloudflare's analytics beacon,
          and the one inline theme script by hash (recompute the sha256 if that script changes).
          Fonts are served from fonts/, licenses beside them. Styles are external only; everything the JS toggles goes through classes or the CSSOM. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://static.cloudflareinsights.com 'sha256-BCKkW2ZyLWRPps2oQLHtHWzG0qJ73cYKXYsw/CTK4nA='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.j4den.com https://0.peerjs.com wss://0.peerjs.com https://static.cloudflareinsights.com https://cloudflareinsights.com; base-uri 'self'; form-action 'none'; object-src 'none'">
@@ -271,7 +272,7 @@
                             <input type="text" id="partnerCodeInput" class="coop-input" maxlength="6" placeholder="XXXXXX" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Partner's game code">
                             <button class="btn good small" id="btnConnect" type="button">Connect</button>
                         </div>
-                        <div class="coop-status pending" id="coopStatus" role="status">Connecting to relay…</div>
+                        <div class="coop-status pending" id="coopStatus" role="status">Not connected</div>
                         <p class="hint">Share your code with a friend. Both of you need to be online. You can swap resources and watch each other's kingdoms.</p>
                     </div>
                     <div id="coopConnected" class="coop-section" hidden>
@@ -403,7 +404,6 @@
         </div>
     </div>
 
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous" defer></script>
     <script src="js/data.js?v=20261228c" defer></script>
     <script src="js/art-core.js?v=20261228c" defer></script>
     <script src="js/art-kit.js?v=20261228c" defer></script>

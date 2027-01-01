@@ -7,17 +7,30 @@
     const U = K.util;
     const { fmt, fmtTime, fmtDuration, safeNum, cleanStr, cleanInt } = U;
 
-    class Net {
-        initCoop() {
-            this.bindCoopUI();
-            if (typeof Peer === 'undefined') {
-                console.warn('PeerJS not loaded, co-op disabled');
-                const codeEl = document.getElementById('gameCode');
-                if (codeEl) codeEl.textContent = 'OFFLINE';
-                this.setRelayStatus('offline', 'Co-op is offline: the PeerJS script did not load');
-                return;
-            }
+    // The library and the relay belong to others, so neither hears from a player who never opens Co-op.
+    const PEER_JS = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    const PEER_JS_HASH = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR';
 
+    class Net {
+        initCoop() { this.bindCoopUI(); }
+
+        // When the Co-op panel opens: the code to share is only shown there, so nobody can call before that
+        openCoop() {
+            if (this.coop.peer || this.coop.loading) return;
+            if (typeof Peer !== 'undefined') { this.startCoop(); return; }
+            this.coop.loading = true;
+            this.setRelayStatus('connecting', 'Connecting to relay…');
+            const s = document.createElement('script');
+            s.src = PEER_JS; s.integrity = PEER_JS_HASH; s.crossOrigin = 'anonymous';
+            s.onload = () => { this.coop.loading = false; this.startCoop(); };
+            s.onerror = () => {                                 // opening the panel again tries again
+                this.coop.loading = false; s.remove();
+                this.setRelayStatus('offline', 'Co-op is offline: the PeerJS script did not load');
+            };
+            document.head.appendChild(s);
+        }
+
+        startCoop() {
             const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
             const genCode = () => Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
             this.coop.code = genCode();
@@ -614,9 +627,9 @@
             // Enemy count indicator
             if (state.enemies > 0) {
                 ctx.fillStyle = tone('--danger', '#ff5d5d');
-                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.font = 'bold 12px Nunito, sans-serif';
                 ctx.textAlign = 'right';
-                ctx.fillText(`⚔ ${state.enemies} enemies`, w - 6, 14);
+                ctx.fillText(`${state.enemies} raider${state.enemies === 1 ? '' : 's'}`, w - 6, 14);
             }
         }
 
@@ -676,9 +689,11 @@
             // Reset / import reload the page; the pagehide save must not undo them
             if (this.saveLocked) return false;
             try {
+                if (this.playedElsewhere() && this.yieldToOtherTab()) return false;
                 const raw = JSON.stringify(this.snapshot());
                 const prev = localStorage.getItem(CFG.saveKey);
                 localStorage.setItem(CFG.saveKey, raw);
+                this._lastRaw = raw;
                 if (prev && prev !== raw) localStorage.setItem(CFG.saveKey + '.bak', prev);
                 this._saveWarned = false;
                 return true;
@@ -690,6 +705,33 @@
                 }
                 return false;
             }
+        }
+
+        // ---------- the same kingdom in two tabs ----------
+        // Every tab writes the whole kingdom, so one left open in the background would put its old state over
+        // what was played since in another. The tab being played keeps the save; any other one stops writing
+        // and loads the newer kingdom when the player comes back to it.
+        playedElsewhere() {
+            try { return localStorage.getItem(CFG.saveKey) !== this._lastRaw; } catch (e) { return false; }
+        }
+        // False when this is the tab being played. Right after coming to the front it is not yet: the other tab may still be writing.
+        yieldToOtherTab() {
+            const inFront = !document.hidden && document.hasFocus();
+            if (inFront && performance.now() - (this._shownAt ?? -1e9) > 3000) return false;
+            this.saveLocked = true; this.paused = true;
+            const back = () => { if (!document.hidden && !this._reloading) { this._reloading = true; location.reload(); } };
+            if (inFront) { back(); return true; }
+            if (this._yielded) return true;
+            this._yielded = true;
+            this.toast('This kingdom is being played in another tab.', 'warn');
+            window.addEventListener('focus', back); document.addEventListener('visibilitychange', back);
+            document.addEventListener('pointerdown', back, true);
+            return true;
+        }
+        watchOtherTabs() {
+            window.addEventListener('storage', (e) => {
+                if ((e.key === CFG.saveKey || e.key === null) && !this.saveLocked && this.playedElsewhere()) this.yieldToOtherTab();
+            });
         }
 
         parseSave(raw) {
@@ -755,6 +797,7 @@
                 raw = localStorage.getItem(CFG.saveKey);
                 bak = localStorage.getItem(CFG.saveKey + '.bak');
             } catch (e) { /* storage blocked */ }
+            this._lastRaw = raw;                        // what this tab last read or wrote, see playedElsewhere
             this.hadSave = !!(raw || bak);
             if (!raw && !bak) { this.placeInitial(); return; }
             if (raw && this.tryLoad(raw)) return;
@@ -945,7 +988,8 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `kingdom-of-ember-${new Date().toISOString().slice(0, 10)}.json`;
+            const now = new Date(), two = (n) => String(n).padStart(2, '0');
+            a.download = `kingdom-of-ember-${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);

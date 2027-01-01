@@ -80,7 +80,7 @@
             if (light) root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
             const btn = this.el.themeBtn;
             if (btn) { btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode'); btn.title = (light ? 'Dark mode' : 'Light mode') + ' (T)'; }
-            document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = light ? '#ece2cc' : '#141b2e'; });
+            document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = light ? '#d9d8d1' : '#1c1a18'; });
             const pick = saved || 'system';
             document.querySelectorAll('#themeSeg .seg-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeOpt === pick)));
             if (this.coop && this.coop.partnerState) this.renderPartnerMinimap(this.coop.partnerState);
@@ -174,6 +174,8 @@
                 if (document.hidden) {
                     this._wasPausedBeforeHide = this.paused; this._hiddenAt = Date.now(); this.paused = true; this.save();
                 } else {
+                    this._shownAt = performance.now();
+                    if (this.playedElsewhere() && this.yieldToOtherTab()) return;
                     const away = (Date.now() - (this._hiddenAt || Date.now())) / 1000;
                     this._hiddenAt = 0;
                     if (!this._wasPausedBeforeHide && !this.gameOverShown && !this.boonOpen && !this.welcomeOpen) {
@@ -233,6 +235,7 @@
             document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.dataset.tab === name));
             document.querySelectorAll('.dock-btn').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
             this.el.app.classList.add('drawer-open');
+            if (name === 'coop') this.openCoop();
             if (name === 'menu') { this.pauseForMenu(); const mh = $('panel-menu'); if (mh) mh.scrollTop = 0; }
             this.syncToggles();
             this.forceRefresh = true;
@@ -849,6 +852,13 @@
         }
 
         // ---------- dialogs ----------
+        // What lies behind an open dialog is out of reach for the Tab key and for screen readers
+        syncDialogs() {
+            const over = !$('welcome').classList.contains('hidden'), modal = $('modal').classList.contains('open');
+            this.el.app.inert = !!document.querySelector('.confirm-dialog.open');
+            for (const id of ['stage', 'drawer', 'inviteNotify']) $(id).inert = over || modal;
+            $('modal').inert = over; $('welcome').inert = !over;
+        }
         openPlainModal(html) {
             const modal = this.el.modal;
             modal.querySelector('.modal-panel').classList.remove('wide');
@@ -857,6 +867,7 @@
             this.el.modalBody.innerHTML = html;
             fixBars(this.el.modalBody);
             modal.classList.add('open');
+            this.syncDialogs();
             $('modalClose').focus({ preventScroll: true });
         }
         closeModal() {
@@ -864,6 +875,7 @@
             if (this.boonOpen) return;
             if (!modal.classList.contains('open')) return;
             modal.classList.remove('open');
+            this.syncDialogs();
             modal.querySelector('.modal-panel').classList.remove('wide');
             this.modalBuilding = null; this.repairOpen = false;
             if (this._modalPaused) { this._modalPaused = false; this.paused = false; this.lastTime = performance.now(); this.syncToggles(); }
@@ -1055,6 +1067,7 @@
             const close = () => {
                 this._confirmCleanup = null;
                 el.classList.remove('open');
+                this.syncDialogs();
                 if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
                 yes.removeEventListener('click', onYes); no.removeEventListener('click', onNo); back.removeEventListener('click', onNo);
                 document.removeEventListener('keydown', onKey);
@@ -1067,9 +1080,10 @@
             };
             yes.addEventListener('click', onYes); no.addEventListener('click', onNo); back.addEventListener('click', onNo);
             document.addEventListener('keydown', onKey);
-            this._confirmCleanup = () => { this._confirmCleanup = null; yes.removeEventListener('click', onYes); no.removeEventListener('click', onNo); back.removeEventListener('click', onNo); document.removeEventListener('keydown', onKey); el.classList.remove('open'); };
+            this._confirmCleanup = () => { this._confirmCleanup = null; yes.removeEventListener('click', onYes); no.removeEventListener('click', onNo); back.removeEventListener('click', onNo); document.removeEventListener('keydown', onKey); el.classList.remove('open'); this.syncDialogs(); };
             void el.offsetWidth;
             el.classList.add('open');
+            this.syncDialogs();
             (opts.danger ? no : yes).focus({ preventScroll: true });
         }
     }
